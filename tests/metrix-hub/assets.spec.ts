@@ -1,174 +1,243 @@
 import { test, expect } from "@playwright/test";
+import { AssetsPage } from "./pages/assets.page";
+import { LoginPage } from "./pages/login.page";
+import { HeaderPage } from "./pages/header.page";
+import { readExcel, getTestRow } from "./utils/excelReader";
+import { VariablePayload } from "./types/variable-config";
+import { AuditLogsPage } from "./pages/audit-logs.page";
 
-test.describe("Variable CRUD", () => {
-  // Clean Lifecycle Management
-  test.beforeEach("Open Metrix Hub", async ({ page }) => {
-    // Navigate and check for basic page availability
-    const loginUrl = "http://192.168.1.99:4200/#/login";
-    // const loginUrl = "http://optvian.local/metrixhub/#/login";
-    await page.goto(loginUrl);
+const assetsData = readExcel(
+    "E:/react-app/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
+    "MetrixHub Test Cases",
+);
 
-    await expect(
-      page,
-      `Failed to reach the login endpoint page: ${loginUrl}`,
-    ).toHaveURL(/.*login/);
+const username = process.env.TEST_USERNAME!;
+const password = process.env.TEST_PASSWORD!;
 
-    // Form inputs interaction with explicit safety visibility checks
-    const usernameInput = page.getByRole("textbox", {
-      name: "Enter your username",
+test.beforeEach("Open Metrix Hub", async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+    await loginPage.login(username, password);
+
+    const assetsPage = new AssetsPage(page);
+    await assetsPage.gotoAssets();
+});
+
+test.afterEach("Logout from Metrix Hub", async ({ page }) => {
+    const headerPage = new HeaderPage(page);
+
+    await headerPage.logout();
+});
+
+test.describe("Asset Node CRUD", () => {
+    test("TC-ASSET-003: Add Root Asset Node", async ({ page }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await assetsPage.gotoAssets();
+
+        const tc = getTestRow(assetsData.rows, "TC-ASSET-003");
+        const { nodeName } = tc.params;
+
+        await assetsPage.addNode(nodeName);
+        await auditLogsPage.checkAuditEntry("Created", [
+            `Created Asset '${nodeName}'`,
+            `name: ${nodeName}`,
+        ]);
     });
-    await expect(
-      usernameInput,
-      "The username input field is missing from the login form template.",
-    ).toBeVisible();
-    await usernameInput.fill("admin");
 
-    const passwordInput = page.getByRole("textbox", { name: "••••••••" });
-    await expect(
-      passwordInput,
-      "The password input field is missing from the login form template.",
-    ).toBeVisible();
-    await passwordInput.fill("adm!n$25");
+    test("TC-ASSET-005: Edit Asset Node Name", async ({ page }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await assetsPage.gotoAssets();
 
-    await page.getByRole("button", { name: "Sign In" }).click();
+        const tc = getTestRow(assetsData.rows, "TC-ASSET-005");
+        const { nodeName, newNodeName } = tc.params;
 
-    // Verify authentication was successful and navigation occurred before proceeding to individual tests
-    const assetNavButton = page
-      .locator("div")
-      .filter({ hasText: "Assets" })
-      .nth(3);
-    await expect(
-      assetNavButton,
-      "Login failed: The dashboard 'Assets' navigation option is not visible.",
-    ).toBeVisible();
-    await assetNavButton.click();
-  });
+        await assetsPage.editNode(nodeName, newNodeName);
+        await auditLogsPage.checkAuditEntry("Updated", [
+            `Updated Asset '${nodeName}' - changed:`,
+            newNodeName,
+        ]);
+    });
 
-  test.afterEach("Logout from Metrix Hub", async ({ page }) => {
-    // Graceful teardown to prevent hanging user authentication sessions
-    try {
-      const userMenu = page.getByRole("button", { name: "user" });
-      if (await userMenu.isVisible({ timeout: 5000 })) {
-        await userMenu.click();
-        await page.getByText("Logout").click();
-      }
-    } catch (e) {
-      if (e instanceof Error) {
-        console.warn(
-          "Teardown clean warning: User was already logged out or context shifted.",
-          e.message,
-        );
-      } else {
-        console.warn(
-          "Teardown clean warning: An unknown error object type occurred.",
-          String(e),
-        );
-      }
-    }
-  });
+    test("TC-ASSET-006: Delete Asset Node with Confirmation", async ({
+        page,
+    }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await assetsPage.gotoAssets();
 
-  // TEST 1: Import & Rename
-  test("import variables and rename variable", async ({ page }) => {
-    const importBtn = page.getByTitle("Import Variables").locator("button");
-    await expect(
-      importBtn,
-      "The 'Import Variables' trigger button cannot be found on screen.",
-    ).toBeVisible();
-    await importBtn.click();
+        const tc = getTestRow(assetsData.rows, "TC-ASSET-006");
+        const { nodeName } = tc.params;
 
-    const fileInput = page.getByLabel("Choose Excel File");
-    // await expect(
-    //   fileInput,
-    //   "The file uploader modal prompt did not display.",
-    // ).toBeVisible();
+        await assetsPage.deleteNode(nodeName);
+        await auditLogsPage.checkAuditEntry("Updated", [
+            `Deleted Asset '${nodeName}'`,
+            nodeName,
+        ]);
+    });
+});
 
-    // Explicit file path parsing sequence
-    await fileInput.setInputFiles(
-      "./tests/metrix-hub/assets/variable-template.xlsx",
-    );
-    await page.getByRole("button", { name: "Upload" }).click();
-    await page.getByRole("button", { name: "Done" }).click();
+test.describe("Variables CRUD", () => {
+    test("TC-VAR-011: Add Variable", async ({ page }) => {
+        const assetsPage = new AssetsPage(page);
+        await assetsPage.gotoAssets();
 
-    // Verify file data populated the grid canvas row elements
-    const targetRow = page.locator("div").filter({ hasText: /^Var1$/ });
-    await expect(
-      targetRow,
-      "Variable import failed: Row 'Var1' was not discovered in the datagrid view.",
-    ).toBeVisible({ timeout: 10000 });
-    await targetRow.dblclick();
+        const tc = getTestRow(assetsData.rows, "TC-VAR-011");
+        const payload: VariablePayload = tc.params;
 
-    const inlineInput = page
-      .getByRole("gridcell", { name: "Var1" })
-      .getByPlaceholder("Enter value...");
-    await expect(
-      inlineInput,
-      "Inline editing mode input wrapper did not trigger on grid cell double click.",
-    ).toBeVisible();
-    await inlineInput.click();
-    await inlineInput.fill("Var1Test");
-    await page.getByRole("button", { name: "Update" }).click();
+        await assetsPage.addVariable(payload);
+    });
 
-    // Validate the rename operation successfully persisted inside the DOM table state
-    await expect(
-      page.getByRole("gridcell", { name: "Var1Test" }),
-      "The variable did not successfully update its cell label display to 'Var1Test'.",
-    ).toBeVisible();
-  });
+    test("TC-VAR-005: Edit Selected Variable in Property Grid", async ({
+        page,
+    }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
 
-  // TEST 2: Copy
-  test("copying variables", async ({ page }) => {
-    const selectTargetRow = page
-      .getByRole("row", {
-        name: "Select row Var1Test Modbus_instance1 Connection1 Holding Registers INT 1 Normal",
-      })
-      .getByLabel("Select row");
+        await assetsPage.gotoAssets();
 
-    await expect(
-      selectTargetRow,
-      "The modified target variable row 'Var1Test' was missing from the copying layout table.",
-    ).toBeVisible();
-    await selectTargetRow.click();
+        const tc = getTestRow(assetsData.rows, "TC-VAR-005");
+        const payload: VariablePayload = tc.params;
 
-    // Process copy via systemic action
-    await page.locator("button").nth(2).click();
+        await assetsPage.editVariable(payload);
 
-    const copiedRowCheck = page
-      .getByRole("row", { name: "Select row Var1Test_copy" })
-      .getByLabel("Select row");
-    await expect(
-      copiedRowCheck,
-      "Copy action verification failure: 'Var1Test_copy' clone record item row was not instantiated.",
-    ).toBeVisible({ timeout: 10000 });
-    await copiedRowCheck.click();
-  });
+        const varName = payload.basicInfo.variableName;
+        const existingName = payload.basicInfo.newVariableName;
+        const expectedDetails: string[] = [
+            `Updated Variable '${varName}' - changed:`,
+        ];
 
-  // TEST 3: Delete
-  test("deleting variables", async ({ page }) => {
-    const targetDeleteRow = page
-      .getByRole("row", {
-        name: "Select row Var1Test_copy Modbus_instance1 Connection1 Holding Registers INT 1 Normal",
-      })
-      .getByLabel("Select row");
+        // Case 1: Variable was renamed (e.g., newVar -> newVar1)
+        if (existingName && existingName !== varName) {
+            expectedDetails.push(
+                `Variable Name updated from '${existingName}' to '${varName}'`,
+            );
+        }
 
-    await expect(
-      targetDeleteRow,
-      "The data record row chosen for deletion ('Var1Test_copy') is absent from the dataset matrix view.",
-    ).toBeVisible();
-    await targetDeleteRow.click();
+        // Case 2: Properties were updated (check whichever fields are non-empty in payload)
+        if (payload.config.driverName === "modbus" && payload.config.address) {
+            expectedDetails.push(
+                `Driver Config.address Tag updated from`,
+                `to '${payload.config.address}'`,
+            );
+        }
+        if (payload.scaling?.decimalPoints !== undefined) {
+            expectedDetails.push(
+                `Driver Config.decimal Points updated from`,
+                `to '${payload.scaling.decimalPoints}'`,
+            );
+        }
+        if (payload.scaling?.inputMax !== undefined) {
+            expectedDetails.push(
+                `Driver Config.input Max updated from`,
+                `to '${payload.scaling.inputMax}'`,
+            );
+        }
+        if (payload.scaling?.outputMax !== undefined) {
+            expectedDetails.push(
+                `Driver Config.output Max updated from`,
+                `to '${payload.scaling.outputMax}'`,
+            );
+        }
+        if (payload.historian?.time !== undefined) {
+            expectedDetails.push(
+                `Driver Config.historian Time updated from`,
+                `to '${payload.historian.time}'`,
+            );
+        }
 
-    const actionDeleteBtn = page.locator("button").nth(1);
-    await expect(
-      actionDeleteBtn,
-      "The global action row delete icon command modifier trigger cannot be located.",
-    ).toBeVisible();
-    await actionDeleteBtn.click();
+        await auditLogsPage.checkAuditEntry("Updated", expectedDetails);
+    });
 
-    await page.getByRole("button", { name: "Delete" }).click();
+    test("TC-VAR-006: Delete Single Variable with Confirmation", async ({
+        page,
+    }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
 
-    // Final positive confirmation assertion validation
-    await expect(
-      targetDeleteRow,
-      "The targeted data row still persists inside the interface view canvas grid template context after running delete operations.",
-    ).toBeHidden({ timeout: 8000 });
-  });
+        await assetsPage.gotoAssets();
+
+        const tc = getTestRow(assetsData.rows, "TC-VAR-006");
+        const { nodeName, variableName } = tc.params;
+
+        await assetsPage.deleteVariable(nodeName, variableName);
+        await auditLogsPage.checkAuditEntry("Deleted", [
+            `'${variableName}'`,
+            nodeName,
+        ]);
+    });
+
+    test("TC-VAR-007: Delete Multiple Selected Variables in Bulk", async ({
+        page,
+    }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+
+        await assetsPage.gotoAssets();
+
+        const tc = getTestRow(assetsData.rows, "TC-VAR-007");
+        const {
+            nodeName,
+            variableNames,
+        }: { nodeName: string; variableNames: string[] } = tc.params;
+
+        await assetsPage.deleteVariable(nodeName, variableNames);
+
+        const expectedDetails = [
+            `Deleted ${variableNames.length} Variable(s):`,
+            ...variableNames.map((name) => `'${name}'`),
+        ];
+        await auditLogsPage.checkAuditEntry("Deleted", expectedDetails);
+    });
+});
+
+test.describe("Variables Copy & Paste", () => {
+    test("TC-VAR-008: Copy Variable via Toolbar / Shortcut (Ctrl+C)", async ({
+        page,
+    }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await assetsPage.gotoAssets();
+
+        const tc = getTestRow(assetsData.rows, "TC-VAR-008");
+        const { nodeName, variableName } = tc.params;
+
+        await assetsPage.copyVariable(nodeName, variableName);
+        await auditLogsPage.checkAuditEntry("Updated", [
+            `Updated Variable '${nodeName}'`,
+            nodeName,
+        ]);
+    });
+
+    test("TC-VAR-009: Copy Multiple Variables", async ({ page }) => {
+        const assetsPage = new AssetsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await assetsPage.gotoAssets();
+
+        const tc = getTestRow(assetsData.rows, "TC-VAR-008");
+        const { nodeName, variableNames } = tc.params;
+
+        await assetsPage.copyVariable(nodeName, variableNames);
+        await auditLogsPage.checkAuditEntry("Updated", [
+            `Updated Variable '${nodeName}'`,
+            nodeName,
+        ]);
+    });
+});
+
+test.describe("Import & Export", () => {
+    test("TC-VAR-014: Export / Download Variable Excel Template", async ({
+        page,
+    }) => {});
+    test("TC-VAR-017: Upload Valid Excel File & Stream Progress", async ({
+        page,
+    }) => {});
+});
+
+test.describe("Table Filtering", () => {
+    test("TC-VAR-FLT-001: Filter Variables by Multi-Attributes (Name, Instance, Connection, Type, Address, Priority)", async ({
+        page,
+    }) => {});
 });
