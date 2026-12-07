@@ -226,18 +226,3 @@ test.describe("Variables Copy & Paste", () => {
         ]);
     });
 });
-
-test.describe("Import & Export", () => {
-    test("TC-VAR-014: Export / Download Variable Excel Template", async ({
-        page,
-    }) => {});
-    test("TC-VAR-017: Upload Valid Excel File & Stream Progress", async ({
-        page,
-    }) => {});
-});
-
-test.describe("Table Filtering", () => {
-    test("TC-VAR-FLT-001: Filter Variables by Multi-Attributes (Name, Instance, Connection, Type, Address, Priority)", async ({
-        page,
-    }) => {});
-});
