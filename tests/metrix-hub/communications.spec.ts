@@ -3,60 +3,275 @@ import { HeaderPage } from "./pages/header.page";
 import { LoginPage } from "./pages/login.page";
 import { CommsPage } from "./pages/communications.page";
 import { randomUUID } from "crypto";
-import { getDrivers } from "./helpers/xml-properties.helpers";
+import {
+    fetchAllDriverSchemas,
+    fetchDriverXmlAsJson,
+    fetchInstanceXmlAsJson,
+    getDrivers,
+} from "./helpers/xml-properties.helpers";
+import { getTestRow, readExcel } from "./utils/excelReader";
+import { CommsTestParams, DriverConfig } from "./types/driver-config";
+import { AuditLogsPage } from "./pages/audit-logs.page";
 
-let commsPage: CommsPage;
+const commData = readExcel(
+    "E:/react-app/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
+    "MetrixHub Test Cases",
+);
 
-test.describe("Instance Management", () => {
-    const username = process.env.TEST_USERNAME!;
-    const password = process.env.TEST_PASSWORD!;
+const username = process.env.TEST_USERNAME!;
+const password = process.env.TEST_PASSWORD!;
 
-    test.beforeEach("Open Metrix Hub", async ({ page }) => {
-        const loginPage = new LoginPage(page);
+test.beforeEach("Open Metrix Hub", async ({ page }) => {
+    const loginPage = new LoginPage(page);
 
-        await loginPage.goto();
-        await loginPage.login(username, password);
+    await loginPage.goto();
+    await loginPage.login(username, password);
+});
 
-        commsPage = new CommsPage(page);
-    });
+test.afterEach("Logout from Metrix Hub", async ({ page }) => {
+    const headerPage = new HeaderPage(page);
+    await headerPage.logout();
+});
 
-    test.afterEach("Logout from Metrix Hub", async ({ page }) => {
-        const headerPage = new HeaderPage(page);
-
-        await headerPage.logout();
-    });
-
-    test("create driver instance", async ({ page, request }) => {
+test.describe("Instance Management (All Drivers)", () => {
+    test("TC-DRV-ALL-001: Add Driver Instance Across All Driver Types (Matrix Sweep)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
         await commsPage.gotoComms();
 
-        const testGuid = randomUUID().replace(/-/g, "").substring(0, 8);
-        console.log(`Test GUID: ${testGuid}`);
-
-        const token = await page.evaluate(() => {
-            return localStorage.getItem("access_token");
-        });
-
-        if (!token) {
-            throw new Error(
-                "Bearer token was not returned by the authentication API",
-            );
-        }
-
-        const drivers: string[] = await getDrivers(request, token);
-
-        console.log("Drivers returned from API:", drivers);
+        const tc = getTestRow(commData.rows, "TC-DRV-ALL-001");
+        const { drivers }: CommsTestParams = tc.params;
 
         for (const driver of drivers) {
-            console.log(`Creating instance for driver: ${driver}`);
-
-            const instanceName = `${driver}TestInstance_${testGuid}`;
-            const connectionName = `TestConnection${driver}_${testGuid}`;
-
             await commsPage.createInstance(
-                driver,
-                instanceName,
-                connectionName,
+                driver.driverType,
+                driver.instanceName,
+                driver.connectionName,
             );
         }
+        for (const driver of drivers) {
+            await auditLogsPage.checkAuditEntry("Created", [
+                `Created Instance '${driver.instanceName}': Name: ${driver.instanceName}, Driver Type: ${driver.driverType}`,
+                driver.instanceName,
+            ]);
+        }
+    });
+
+    test("TC-DRV-ALL-002: Edit Driver Instance Across All Driver Types (Matrix Sweep)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-DRV-ALL-002");
+        const { drivers, nameSuffix = "_Edited" }: CommsTestParams = tc.params;
+
+        for (const driver of drivers) {
+            await commsPage.editInstance(
+                driver.driverType,
+                driver.instanceName,
+                `${driver.instanceName}${nameSuffix}`,
+            );
+        }
+        for (const driver of drivers) {
+            await auditLogsPage.checkAuditEntry("Updated", [
+                `Updated Instance '${driver.instanceName}${nameSuffix}' - changed: Name updated from `,
+                driver.instanceName,
+            ]);
+        }
+    });
+
+    test("TC-DRV-ALL-003: Delete Driver Instance Across All Driver Types (Matrix Sweep)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-DRV-ALL-003");
+        const { drivers }: CommsTestParams = tc.params;
+
+        for (const driver of drivers) {
+            await commsPage.deleteInstance(
+                driver.driverType,
+                driver.instanceName,
+            );
+        }
+        for (const driver of drivers) {
+            await auditLogsPage.checkAuditEntry("Deleted", [
+                `Deleted Instance '${driver.instanceName}'`,
+                driver.instanceName,
+            ]);
+        }
+    });
+});
+
+test.describe("Instance Management (Single Driver)", () => {
+    test("TC-DRV-004: Add Driver Instance (Single Driver)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-DRV-004");
+        const { driverType, instanceName, connectionName }: DriverConfig =
+            tc.params;
+
+        await commsPage.createInstance(
+            driverType,
+            instanceName,
+            connectionName,
+        );
+        await auditLogsPage.checkAuditEntry("Created", [
+            `Created Instance '${instanceName}': Name: ${instanceName}, Driver Type: ${driverType}`,
+            instanceName,
+        ]);
+    });
+
+    test("TC-DRV-005: Edit Driver Instance (Single Driver)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-DRV-005");
+        const { driverType, instanceName, newInstanceName } = tc.params;
+
+        await commsPage.editInstance(driverType, instanceName, newInstanceName);
+        await auditLogsPage.checkAuditEntry("Updated", [
+            `Updated Instance '${newInstanceName}' - changed: Name updated from `,
+            instanceName,
+        ]);
+    });
+
+    test("TC-DRV-006: Delete Driver Instance With Confirmation (Single Driver)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-DRV-006");
+        const { driverType, instanceName } = tc.params;
+
+        await commsPage.deleteInstance(driverType, instanceName);
+        await auditLogsPage.checkAuditEntry("Deleted", [
+            `Deleted Instance '${instanceName}'`,
+            instanceName,
+        ]);
+    });
+});
+
+test.describe("Connections Management", () => {
+    test("TC-DRV-007: Add Driver Connection (Single Connection)", async ({
+        page,
+        request,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const token = await page.evaluate(() =>
+            localStorage.getItem("access_token"),
+        );
+        if (!token) throw new Error("Missing access_token");
+
+        const tc = getTestRow(commData.rows, "TC-DRV-007");
+        const driverConfig = tc.params;
+
+        // Fetch live instance/connection XML schema for whichever driver is in tc.params
+        const driverSchema = await fetchInstanceXmlAsJson(
+            request,
+            driverConfig.driverType,
+            token,
+        );
+
+        await commsPage.createConnection(driverConfig, driverSchema);
+        await auditLogsPage.checkAuditEntry("Created", [`Created Connection `]);
+    });
+
+    test("TC-DRV-008: Edit Driver Connection Parameters (Single Connection)", async ({
+        page,
+        request,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const token = await page.evaluate(() =>
+            localStorage.getItem("access_token"),
+        );
+        if (!token) throw new Error("Missing access_token");
+
+        const tc = getTestRow(commData.rows, "TC-DRV-008");
+        const driverConfig: DriverConfig = tc.params;
+
+        const driverSchema = await fetchInstanceXmlAsJson(
+            request,
+            driverConfig.driverType,
+            token,
+        );
+
+        await commsPage.editConnection(driverConfig, driverSchema);
+        await auditLogsPage.checkAuditEntry("Updated", [`Updated Connection `]);
+    });
+
+    test("TC-DRV-009: Delete Driver Connection With Confirmation (Single Connection)", async ({
+        page,
+    }) => {
+        const commsPage = new CommsPage(page);
+        const auditLogsPage = new AuditLogsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-DRV-009");
+        const { driverType, instanceName, connectionName } = tc.params;
+
+        await commsPage.deleteConnection(
+            driverType,
+            instanceName,
+            connectionName,
+        );
+        await auditLogsPage.checkAuditEntry("Deleted", [`Deleted Connection `]);
+    });
+});
+
+test.describe("Filter Instances And Connections", () => {
+    test("TC-FLT-001: Filter Driver By Name", async ({ page, request }) => {
+        const commsPage = new CommsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-FLT-001");
+        const { driverType } = tc.params;
+
+        await commsPage.filterByDriver("M");
+    });
+
+    test("TC-FLT-002: Filter Driver Instances by Name", async ({ page }) => {
+        const commsPage = new CommsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-FLT-002");
+        const { driverType, instanceName } = tc.params;
+
+        await commsPage.filterByInstance(driverType, instanceName);
+    });
+
+    test("TC-FLT-003: Filter Driver Connections by Name", async ({ page }) => {
+        const commsPage = new CommsPage(page);
+        await commsPage.gotoComms();
+
+        const tc = getTestRow(commData.rows, "TC-FLT-003");
+        const { driverType, instanceName, connectionName } = tc.params;
+
+        await commsPage.filterByConnection(
+            driverType,
+            instanceName,
+            connectionName,
+        );
     });
 });
