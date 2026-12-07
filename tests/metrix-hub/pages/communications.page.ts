@@ -17,8 +17,6 @@ import {
     XmlDriverProperty,
 } from "../types/driverXmlResponse";
 
-// getByTestId('btn-save')
-
 export class CommsPage {
     private readonly page;
 
@@ -329,7 +327,6 @@ export class CommsPage {
 
         const adv = settings?.advanceSettings;
         if (adv) {
-            // Matches your actual data-testid keys: connectTimeout, maxRegistersPerRequest, maxGap
             await this.fillIfPresent(
                 "connectTimeout",
                 connectionName,
@@ -456,11 +453,6 @@ export class CommsPage {
                     connectionName,
                     tls.tlsPolicies,
                 );
-                // await this.fillIfPresent(
-                //     "minimalTlsVersion",
-                //     connectionName,
-                //     tls.minimalTlsVersion,
-                // );
                 await this.fillIfPresent(
                     "tls12Ciphers",
                     connectionName,
@@ -490,11 +482,6 @@ export class CommsPage {
                     connectionName,
                     auth.plainTextKeyValue,
                 );
-                // await this.fillIfPresent(
-                //     "privateCert",
-                //     connectionName,
-                //     auth.privateCert,
-                // );
                 await this.fillIfPresent(
                     "privateCertificate",
                     connectionName,
@@ -522,47 +509,14 @@ export class CommsPage {
                 );
             }
 
-            // if (adv.reconnect) {
-            //     const rec = adv.reconnect;
-            //     await this.fillIfPresent(
-            //         "initialReconnectBackoff",
-            //         connectionName,
-            //         rec.initialReconnectBackoff,
-            //     );
-            //     await this.fillIfPresent(
-            //         "maxReconnectBackoff",
-            //         connectionName,
-            //         rec.maxReconnectBackoff,
-            //     );
-            //     await this.fillIfPresent(
-            //         "circuitBreakerFailThreshold",
-            //         connectionName,
-            //         rec.circuitBreakerFailThreshold,
-            //     );
-            //     await this.fillIfPresent(
-            //         "circuitBreakerReset",
-            //         connectionName,
-            //         rec.circuitBreakerReset,
-            //     );
-            // }
-
             if (adv.reporting) {
                 const rep = adv.reporting;
-                // await this.fillIfPresent(
-                //     "entryIdStore",
-                //     connectionName,
-                //     rep.entryIdStore,
-                // );
+
                 await this.fillIfPresent(
                     "ReportingRCB",
                     connectionName,
                     rep.reportingRcb,
                 );
-                // await this.fillIfPresent(
-                //     "reportDrainInterval",
-                //     connectionName,
-                //     rep.reportDrainInterval,
-                // );
                 await this.fillIfPresent(
                     "integrityPeriod",
                     connectionName,
@@ -793,7 +747,6 @@ export class CommsPage {
         instanceName: string,
         connectionName: string,
     ) {
-        // console.log(driverName);
         await expect(
             this.getDriverByName(driverName),
             "Driver does not exist",
@@ -811,10 +764,6 @@ export class CommsPage {
         await expect(this.instanceName, `Textbox is not visible`).toBeVisible();
         await this.instanceName.fill(instanceName);
         await this.saveInstanceButton.click();
-        // await expect(
-        //     this.duplicateInstanceAlert,
-        //     "Duplicate instance present",
-        // ).toBeVisible();
 
         if (await this.duplicateInstanceAlert.isVisible()) {
             await this.driversTab.click();
@@ -1019,10 +968,6 @@ export class CommsPage {
         }
     }
 
-    /**
-     * Creates a connection using the live XML schema to automatically detect
-     * each field's exact data-testid prefix (input-, select-input-, switch-).
-     */
     async createConnection(
         driverConfig: Record<string, any>,
         driverSchema: DriverXmlResponse,
