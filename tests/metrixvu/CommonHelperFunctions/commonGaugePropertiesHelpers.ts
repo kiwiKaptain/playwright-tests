@@ -100,7 +100,20 @@ export async function setGaugeValueIndicatorProperties(
     await typeLabel.click();
     await typeInput.click();
 
-    await page.getByText(options.type, { exact: true }).click();
+   // await page.getByText(options.type, { exact: true }).click();
+   const typeOption = GaugeValueIndicatorLocators.typeOption(
+  page,
+  options.type,
+);
+
+if ((await typeOption.count()) === 0) {
+  throw new Error(
+    `Test ID 'prop-option-value-indicator-type-${options.type}' not found. ` +
+    "Playwright might be stuck hence may not have loaded the test correctly. Please try rerunning the test case.",
+  );
+}
+
+await typeOption.click();
   }
 
   // Offset
