@@ -7,7 +7,7 @@ import { VariablePayload } from "./types/variable-config";
 import { AuditLogsPage } from "./pages/audit-logs.page";
 
 const assetsData = readExcel(
-    "E:/react-app/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
+    "../workspace/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
     "MetrixHub Test Cases",
 );
 
