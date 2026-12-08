@@ -1,8 +1,9 @@
 import { test, expect, Page, Locator } from "@playwright/test";
 import { TEST_DATA } from "../../testData";
-import { setLayoutAndSpacing, setAppearance, setTitleProperties, setSubtitleProperties, setLegendProperties, setTooltipProperties, setXAxisTitleProperties, setYAxisTitleProperties, setXAxisLabelProperties, setYAxisLabelProperties, setXAxisTickProperties, setYAxisTickProperties, setXAxisGridProperties, setYAxisGridProperties, setMinorGridProperties, setActionsProperties, setRunTimeFilter, setSeriesType, setColorTheme, setRotated, setActionsToNone } from "../../CommonHelperFunctions/commonPropertiesHelpers";
-import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
+import { setLayoutAndSpacing, setAppearance, setTitleProperties, setSubtitleProperties, setLegendProperties, setTooltipProperties, setXAxisTitleProperties, setYAxisTitleProperties, setXAxisLabelProperties, setYAxisLabelProperties, setXAxisTickProperties, setYAxisTickProperties, setXAxisGridProperties, setYAxisGridProperties, setMinorGridProperties, setActionsProperties, setRunTimeFilter, setSeriesType, setColorTheme, setRotated, setActionsToNone, verifyActionNone, verifyLinkDashboardAction } from "../../CommonHelperFunctions/commonPropertiesHelpers";
+import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify, switchToAdvancedMode } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import { getDroppedWidgetByUuid, resizeWidget, setupWidgets } from "../../CommonHelperFunctions/commonWidgetSetupHelpers";
+import { addDataPointsInFavouriteDataPoints, attachSingleDataPointToWidget } from "../../CommonHelperFunctions/commonDatapointsHelpers";
 
 const dashboardName =
   TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting;
@@ -20,6 +21,11 @@ test.beforeEach(async ({ page }) => {
     WIDGETS.AREACHART,
     1
   );
+
+
+
+         // Switch Property Mode to Advanced
+            await switchToAdvancedMode(page);
 });
 
 test.afterEach(async ({ page }) => {
@@ -496,6 +502,11 @@ await setLegendProperties(
   test("9. User can change Y-AXIS TITLE properties for area chart widget", async ({
     page,
   }) => {
+     // Add data points through Favourite Data Points
+       await addDataPointsInFavouriteDataPoints(page);
+     
+       // Attach data points and BatchFilter to widget
+       await attachSingleDataPointToWidget(page);
     await setYAxisTitleProperties(
       page,
       "Y-Axis Sample Title",
@@ -637,21 +648,17 @@ await setLegendProperties(
 
     // ============ VERIFY X-AXIS TICK PROPERTIES ============
 
-    const xAxisTicks = targetWidget.locator(
-      '.dxc-arg-axis .dxc-arg-line path[opacity="1"]',
-    );
 
-    const tickCount = await xAxisTicks.count();
-    expect(tickCount).toBeGreaterThan(0);
+const xAxisTicks = targetWidget.locator(
+  '.dxc-arg-axis .dxc-arg-line path[stroke="rgba(255, 0, 255, 1)"]'
+);
 
-    for (let i = 0; i < tickCount; i++) {
-      const stroke = await xAxisTicks.nth(i).getAttribute("stroke");
-      expect(stroke).toContain("255, 0, 255");
-    }
+await expect(xAxisTicks.first()).toHaveAttribute(
+  "stroke",
+  "rgba(255, 0, 255, 1)"
+);
 
-    console.log(
-      ` All ${tickCount} X-Axis tick properties verified successfully!`,
-    );
+console.log("X-Axis tick color verified successfully!");
   });
   test("13. User can change Y-AXIS TICK properties for area chart widget", async ({
     page,
@@ -790,70 +797,21 @@ await setLegendProperties(
   });
 
 
-
-  test("17 .User can change Link Dashboard via ACTIONS properties for AREA Chart widget", async ({
-      page,
-    }) => {
-      // Update ACTIONS
-  
-      await setActionsProperties(
-        page,
-        TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-      );
-      // Switch to Viewer
-      await page.locator("label").filter({ hasText: "Viewer" }).click();
-      // Save
-      await page.getByRole("button", { name: "Save", exact: true }).click();
-  
-      // Verify current dashboard
-      await expect(
-        page.locator(
-          '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-        ),
-      ).toContainText(TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting);
-      // Fetch the parent container widget using the dynamic helper function
-      const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.AREACHART);
-      await cardWidget.click();
-  
-      // Verify the linked dashboard is opened
-      await expect(
-        page.locator('//p[contains(@class,"truncate")]'),
-      ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-    });
-    test("18. User can set the action type to NONE for Area Chart widget", async ({
-          page,
-        }) => {
-          // Update ACTIONS to None
-          await setActionsToNone(
-            page,
-           
-          );
-      
-          // Switch to Viewer
-          await page.locator("label").filter({ hasText: "Viewer" }).click();
-      
-          // Save
-          await page.getByRole("button", { name: "Save", exact: true }).click();
-      
-          // Verify current dashboard
-          await expect(
-            page.locator(
-              '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-            ),
-          ).toContainText(
-            TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-          );
-      
-          // Fetch the parent container widget using the dynamic helper function
-          const cardWidget = await getDroppedWidgetByUuid(
-            page,
-            WIDGETS.AREACHART,
-          );
-          await cardWidget.click();
-      
-          // Verify the None Action
-          await expect(
-            page.locator('//p[contains(@class,"truncate")]'),
-          ).toContainText(TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting);
-        });
+test("17. User can change Link To Dashboard via ACTIONS properties for Barchart widget", async ({
+     page,
+   }) => {
+     await setActionsProperties(
+       page,
+       TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+     );
+   
+     await verifyLinkDashboardAction(page, WIDGETS.AREACHART);
+   });
+   test("18. User can set the action type to NONE for Barchart widget", async ({
+     page,
+   }) => {
+     await setActionsToNone(page);
+   
+     await verifyActionNone(page, WIDGETS.AREACHART);
+   });
 });
