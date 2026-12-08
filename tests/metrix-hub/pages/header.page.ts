@@ -1,11 +1,18 @@
-import { Page } from "@playwright/test";
-import { headerLocators } from "../locators/header.locators";
+import { Locator, Page } from "@playwright/test";
 
 export class HeaderPage {
-    constructor(private page: Page) {}
+    private readonly page;
+    private readonly userButton: Locator;
+    private readonly logoutButton: Locator;
+
+    constructor(page: Page) {
+        this.page = page;
+        this.userButton = page.getByTestId("btn-user-menu");
+        this.logoutButton = page.getByTestId("btn-logout");
+    }
 
     async logout() {
-        await headerLocators.userButton(this.page).click();
-        await headerLocators.logoutButton(this.page).click();
+        await this.userButton.click();
+        await this.logoutButton.click();
     }
 }
