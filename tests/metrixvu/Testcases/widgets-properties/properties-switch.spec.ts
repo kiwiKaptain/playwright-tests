@@ -1,7 +1,7 @@
 import { test, expect, Page, Locator } from "@playwright/test";
 import { TEST_DATA } from "../../testData";
-import { setActionsProperties, setActionsToNone, setAppearance, setLayoutAndSpacing, setRunTimeFilter } from "../../CommonHelperFunctions/commonPropertiesHelpers";
-import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
+import { setActionsProperties, setActionsToNone, setAppearance, setLayoutAndSpacing, setRunTimeFilter, verifyActionNone, verifyLinkDashboardAction } from "../../CommonHelperFunctions/commonPropertiesHelpers";
+import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify, switchToAdvancedMode } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import { getDroppedWidgetByUuid, resizeWidget } from "../../CommonHelperFunctions/commonWidgetSetupHelpers";
 import { dragAndDropWidget } from "../../CommonHelperFunctions/commonDragDropHelpers";
 import { NumberBoxTextboxLocators, TextboxLocators } from "../../Locators/numberboxTextboxSpecificLocators";
@@ -39,6 +39,8 @@ test.describe("PROPERTIES - SWITCH Widget", () => {
       throw error;
     }
     await resizeWidget(page, droppedWidget, resizeHandle, 150, 150);
+       // Switch Property Mode to Advanced
+                    await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -54,7 +56,7 @@ test.describe("PROPERTIES - SWITCH Widget", () => {
    
            // Update Layout & Spacing
          
-     await setLayoutAndSpacing(page, "10", "15", "20", "25");
+     await setLayoutAndSpacing(page, "2", "4", "6", "8");
      // Switch to Viewer
      await page.locator("label").filter({ hasText: "Viewer" }).click();
  
@@ -62,10 +64,10 @@ test.describe("PROPERTIES - SWITCH Widget", () => {
      await page.getByRole("button", { name: "Save", exact: true }).click();
  
      const targetWidgetContent = targetWidget .locator(".grid-stack-item-content");
-     await expect(targetWidgetContent).toHaveCSS("padding-top", "10px");
-     await expect(targetWidgetContent).toHaveCSS("padding-right", "15px");
-     //await expect(targetWidgetContent).toHaveCSS("padding-bottom", "20px");
-     await expect(targetWidgetContent).toHaveCSS("padding-left", "25px");
+     await expect(targetWidgetContent).toHaveCSS("padding-top", "2px");
+     await expect(targetWidgetContent).toHaveCSS("padding-right", "4px");
+     await expect(targetWidgetContent).toHaveCSS("padding-bottom", "6px");
+     await expect(targetWidgetContent).toHaveCSS("padding-left", "8px");
    });
 
 
@@ -430,88 +432,25 @@ try {
 
 });
 
-test("7 .User can change Link Dashboard via ACTIONS properties for  Switch widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS
-    await setActionsProperties(
-      page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting);
-    // Fetch the parent container widget using the dynamic helper function
-    const targetWidget = await getDroppedWidgetByUuid(page, WIDGETS.SWITCH);
-    await targetWidget.click();
-
-    // Verify the linked dashboard is opened
-    // await expect(
-    //   page.locator('//p[contains(@class,"truncate")]'),
-    // ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
 
 
-    const dashboardName = page.locator('//p[contains(@class,"truncate")]');
 
-if ((await dashboardName.count()) === 0) {
-  throw new Error(
-    "Dashboard is not visible. Please verify whether the dashboard link is working correctly or rerun the test case.",
-  );
-}
 
-try {
-  await expect(dashboardName).toContainText(
-    TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-  );
-} catch (error) {
-  throw new Error(
-    `Dashboard is not visible or the dashboard link is not working correctly. Expected dashboard name: "${TEST_DATA.dashboards.dashboardNameForActionPropertyTesting}".`,
-    { cause: error },
-  );
-}
-  });
-  test("8. User can set the action type to NONE for  Switch widget", async ({
+        test("7. User can change Link To Dashboard via ACTIONS properties for Switch widget", async ({
         page,
       }) => {
-        // Update ACTIONS to None
-        await setActionsToNone(
+        await setActionsProperties(
           page,
-         
+          TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
         );
-    
-        // Switch to Viewer
-        await page.locator("label").filter({ hasText: "Viewer" }).click();
-    
-        // Save
-        await page.getByRole("button", { name: "Save", exact: true }).click();
-    
-        // Verify current dashboard
-        await expect(
-          page.locator(
-            '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-          ),
-        ).toContainText(
-          TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-        );
-    
-        // Fetch the parent container widget using the dynamic helper function
-        const cardWidget = await getDroppedWidgetByUuid(
-          page,
-          WIDGETS.SWITCH,
-        );
-        await cardWidget.click();
-    
-        // Verify the None Action
-        await expect(
-          page.locator('//p[contains(@class,"truncate")]'),
-        ).toContainText(TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting);
+      
+        await verifyLinkDashboardAction(page, WIDGETS.SWITCH);
+      });
+      test("8. User can set the action type to NONE for Switch widget", async ({
+        page,
+      }) => {
+        await setActionsToNone(page);
+      
+        await verifyActionNone(page, WIDGETS.SWITCH);
       });
 });
