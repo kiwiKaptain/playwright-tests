@@ -10,12 +10,15 @@ import {
   setSubtitleProperties,
   setTitleProperties,
   setTooltipProperties,
+  verifyActionNone,
+  verifyLinkDashboardAction,
 } from "../../CommonHelperFunctions/commonPropertiesHelpers";
 import {
   login,
   ensureDashboardExists,
   openEditorAndClearCanvas,
   goToHomeAndVerify,
+  switchToAdvancedMode,
 } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {
   getDroppedWidgetByUuid,
@@ -51,6 +54,12 @@ test.describe("PROPERTIES - LINEAR-GAUGE Widget", () => {
     await openEditorAndClearCanvas(page, dashboardCard);
     // Create ONLY 1 LINEARGAUGE
     await setupWidgets(page, WIDGETS.LINEARGAUGE, 1);
+
+
+
+    
+                 // Switch Property Mode to Advanced
+                              await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -61,7 +70,7 @@ test.describe("PROPERTIES - LINEAR-GAUGE Widget", () => {
     page,
   }) => {
     // Update Layout & Spacing
-    await setLayoutAndSpacing(page, "10", "15", "20", "25");
+    await setLayoutAndSpacing(page, "5", "10", "15", "20");
 
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
@@ -76,10 +85,10 @@ test.describe("PROPERTIES - LINEAR-GAUGE Widget", () => {
     const targetWidgetContent = targetWidget.locator(
       ".grid-stack-item-content",
     );
-    await expect(targetWidgetContent).toHaveCSS("padding-top", "10px");
-    await expect(targetWidgetContent).toHaveCSS("padding-right", "15px");
-    await expect(targetWidgetContent).toHaveCSS("padding-bottom", "20px");
-    await expect(targetWidgetContent).toHaveCSS("padding-left", "25px");
+    await expect(targetWidgetContent).toHaveCSS("padding-top", "5px");
+    await expect(targetWidgetContent).toHaveCSS("padding-right", "10px");
+    await expect(targetWidgetContent).toHaveCSS("padding-bottom", "15px");
+    await expect(targetWidgetContent).toHaveCSS("padding-left", "20px");
   });
 
   test("2. User can change APPEARANCE properties for linear gauge widget", async ({
@@ -359,20 +368,35 @@ await titleTextInput.press("Enter");
 
     // ============ TRIGGER TOOLTIP ============
 
-    const trackerPath = targetWidget.locator(".dxg-tracker path").first();
+    // const trackerPath = targetWidget.locator(".dxg-tracker path").first();
 
-    await expect(trackerPath).toBeVisible();
+    // await expect(trackerPath).toBeVisible();
 
-    // Click on the tracker to display the tooltip
-    await trackerPath.click();
+    // // Click on the tracker to display the tooltip
+    // await trackerPath.click();
 
-    // Tooltip is rendered dynamically
-    const tooltipGroup = page.locator(".dxg-tooltip");
+    // // Tooltip is rendered dynamically
+    // const tooltipGroup = page.locator(".dxg-tooltip");
 
-    await expect(tooltipGroup).toBeVisible({
-      timeout: 5000,
-    });
+    // await expect(tooltipGroup).toBeVisible({
+    //   timeout: 5000,
+    // });
+// ============ TRIGGER TOOLTIP AT VALUE 50 ============
 
+// Get the tracker associated with the value indicator at 50
+const value50Tracker = targetWidget
+  .locator(".dxg-tracker path")
+  .nth(2);
+
+await expect(value50Tracker).toBeVisible();
+await value50Tracker.hover();
+
+// Tooltip is rendered dynamically
+const tooltipGroup = page.locator(".dxg-tooltip");
+
+await expect(tooltipGroup).toBeVisible({
+  timeout: 5000,
+});
     // ============ VERIFY TOOLTIP TEXT ============
 
     const tooltipText = tooltipGroup.locator("text").first();
@@ -1180,70 +1204,91 @@ test("10. User can change THRESHOLD properties for linear gauge widget", async (
     }
   });
 
-  test("20 .User can change Link To Dashboard via ACTIONS properties for linear gauge widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS
-    await setActionsProperties(
+  // test("20 .User can change Link To Dashboard via ACTIONS properties for linear gauge widget", async ({
+  //   page,
+  // }) => {
+  //   // Update ACTIONS
+  //   await setActionsProperties(
+  //     page,
+  //     TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+  //   );
+
+  //   // Switch to Viewer
+  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+  //   // Save
+  //   await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  //   // Verify current dashboard
+  //   await expect(
+  //     page.locator(
+  //       '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
+  //     ),
+  //   ).toContainText(
+  //     TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+  //   );
+
+  //   // Fetch the parent container widget using the dynamic helper function
+  //   const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.LINEARGAUGE);
+  //   await cardWidget.click();
+
+  //   // Verify the linked dashboard is opened
+  //   await expect(
+  //     page.locator('//p[contains(@class,"truncate")]'),
+  //   ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
+  // });
+
+  // test("21 . User can set the action type to NONE for linear gauge widget", async ({
+  //   page,
+  // }) => {
+  //   // Update ACTIONS to None
+  //   await setActionsToNone(page);
+
+  //   // Switch to Viewer
+  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+  //   // Save
+  //   await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  //   // Verify current dashboard
+  //   await expect(
+  //     page.locator(
+  //       '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
+  //     ),
+  //   ).toContainText(
+  //     TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+  //   );
+
+  //   // Fetch the parent container widget using the dynamic helper function
+  //   const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.LINEARGAUGE);
+  //   await cardWidget.click();
+
+  //   // Verify none Action
+  //   await expect(
+  //     page.locator('//p[contains(@class,"truncate")]'),
+  //   ).toContainText(
+  //     TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+  //   );
+  // });
+
+
+
+
+   test("20. User can change Link To Dashboard via ACTIONS properties for Linear gauge widget", async ({
       page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.LINEARGAUGE);
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-  });
-
-  test("21 . User can set the action type to NONE for linear gauge widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS to None
-    await setActionsToNone(page);
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.LINEARGAUGE);
-    await cardWidget.click();
-
-    // Verify none Action
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-  });
+    }) => {
+      await setActionsProperties(
+        page,
+        TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+      );
+    
+      await verifyLinkDashboardAction(page, WIDGETS.LINEARGAUGE);
+    });
+    test("21. User can set the action type to NONE for Linear Gauge widget", async ({
+      page,
+    }) => {
+      await setActionsToNone(page);
+    
+      await verifyActionNone(page, WIDGETS.LINEARGAUGE);
+    });
 });
