@@ -103,11 +103,12 @@ export async function dragAndDropWidgetInDifferentPositions(
   const row = Math.floor(existingWidgets / columns); 
    
   // Calculate fixed positions 
-  //const x = 300 + col * (cellWidth + gap); 
+ 
  const x =
   existingWidgets === 0
     ? 100 + col * (cellWidth + gap)
     : 300 + col * (cellWidth + gap);
+ 
   const y = 50 + existingWidgets * (cellHeight + gap);
   await cardWidgetSource.dragTo(gridStackTarget, { 
     force: true, 
@@ -245,7 +246,7 @@ export async function dragAndDropWidgetWithTouchingEdges(
         : 50;
   const position = { 
    // x: 300, 
-       x: widgetType === "mi-data-grid" ? 150 : 300,
+      x: widgetType === "mi-data-grid" ? 150 : 300,
     y: 50 + existingWidgets * overlapOffset // Smaller offset than cellHeight causes overlap
   };
   
