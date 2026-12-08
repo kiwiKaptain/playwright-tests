@@ -16,6 +16,8 @@ import {
   YAxisParametersLocators,
   
 } from "../Locators/commonLocators";
+import { getDroppedWidgetByUuid } from "./commonWidgetSetupHelpers";
+import { TEST_DATA } from "../testData";
 
 export async function setLayoutAndSpacing(
   page: Page,
@@ -137,19 +139,32 @@ export async function setTitleProperties(
 
   await fontWeightInput.click();
 
+  // const fontWeightOption = playwrightLocators.Title.fontWeightOption(
+  //   page,
+  //   fontWeight,
+  // );
+
+  // if ((await fontWeightOption.count()) === 0) {
+  //   throw new Error(
+  //     `Title font weight option '${fontWeight}' not found. " +
+  //   "Playwright might be stuck hence may not have load test correctly. Please try rerunning the test case.`,
+  //   );
+  // }
+
+  // await fontWeightOption.click();
   const fontWeightOption = playwrightLocators.Title.fontWeightOption(
-    page,
-    fontWeight,
+  page,
+  fontWeight,
+);
+
+if ((await fontWeightOption.count()) === 0) {
+  throw new Error(
+    `Test ID 'prop-option-title-font-weight-${fontWeight}' not found. ` +
+    "Playwright might be stuck hence may not have loaded the test correctly. Please try rerunning the test case.",
   );
+}
 
-  if ((await fontWeightOption.count()) === 0) {
-    throw new Error(
-      `Title font weight option '${fontWeight}' not found. " +
-    "Playwright might be stuck hence may not have load test correctly. Please try rerunning the test case.`,
-    );
-  }
-
-  await fontWeightOption.click();
+await fontWeightOption.click();
   await fontWeightInput.press("Enter");
 
   // ============================================================
@@ -1518,86 +1533,112 @@ export async function setYAxisPosition(page: Page) {
 
   await rightY2Option.click();
 }
-export async function selectBatchForDataPoint(
-  page: Page,
-  dataPointName: string,
-  batchName: string
-) {
-  // Locate the data point card
-  const dataPointCard = page
-    .locator(".bg-gray-50\\/90")
-    .filter({
-      has: page.getByTitle(dataPointName, { exact: true }),
-    });
+// export async function selectBatchForDataPoint(
+//   page: Page,
+//   dataPointName: string,
+//   batchName: string
+// ) {
+//   // Locate the data point card
+//   const dataPointCard = page
+//     .locator(".bg-gray-50\\/90")
+//     .filter({
+//       has: page.getByTitle(dataPointName, { exact: true }),
+//     });
 
-  if ((await dataPointCard.count()) === 0) {
-    throw new Error(
-      `${dataPointName} data point card not found. ` +
-        "Playwright might be stuck or the filter popup may not have loaded."
-    );
-  }
+//   if ((await dataPointCard.count()) === 0) {
+//     throw new Error(
+//       `${dataPointName} data point card not found. ` +
+//         "Playwright might be stuck or the filter popup may not have loaded."
+//     );
+//   }
 
-  // Open batch dropdown
-  await dataPointCard
-    .locator(".dx-texteditor-input-container")
-    .click();
+//   // Open batch dropdown
+//   await dataPointCard
+//     .locator(".dx-texteditor-input-container")
+//     .click();
 
-  // Locate the batch in the currently visible dropdown
-  const batchOption = page
-    .locator('.dx-list-items[role="listbox"]:visible')
-    .locator('.dx-list-item[role="option"]')
-    .filter({
-      has: page.locator(".dx-item-content").getByText(batchName, {
-        exact: true,
-      }),
-    });
+//   // Locate the batch in the currently visible dropdown
+//   const batchOption = page
+//     .locator('.dx-list-items[role="listbox"]:visible')
+//     .locator('.dx-list-item[role="option"]')
+//     .filter({
+//       has: page.locator(".dx-item-content").getByText(batchName, {
+//         exact: true,
+//       }),
+//     });
 
-  await expect(batchOption).toHaveCount(1);
+//   await expect(batchOption).toHaveCount(1);
 
-  // Select batch
-  await batchOption
-    .locator(":scope > .dx-list-item-before-bag .dx-checkbox-container")
-    .click();
+//   // Select batch
+//   await batchOption
+//     .locator(":scope > .dx-list-item-before-bag .dx-checkbox-container")
+//     .click();
 
-  // Close dropdown
-  //await page.getByTitle(dataPointName, { exact: true }).click();
-   // Close dropdown without clicking the data-point title
-  await page.keyboard.press("Escape");
-}
+//   // Close dropdown
+//   //await page.getByTitle(dataPointName, { exact: true }).click();
+//    // Close dropdown without clicking the data-point title
+//   await page.keyboard.press("Escape");
+// }
 
-export async function applyRuntimeFilter(
-  page: Page,
-  targetWidget: Locator
-) {
-  // Open runtime filter
-  const runtimeFilter = targetWidget.locator(
-    '.widget-action-icons [title="Filter"]'
-  );
+// export async function applyRuntimeFilter(
+//   page: Page,
+//   targetWidget: Locator
+// ) {
+//   // Open runtime filter
+//   const runtimeFilter = targetWidget.locator(
+//     '.widget-action-icons [title="Filter"]'
+//   );
 
-  if ((await runtimeFilter.count()) === 0) {
-    throw new Error(
-      "Runtime Filter button not found. " +
-        "Playwright might be stuck or the widget may not have loaded correctly."
-    );
-  }
+//   if ((await runtimeFilter.count()) === 0) {
+//     throw new Error(
+//       "Runtime Filter button not found. " +
+//         "Playwright might be stuck or the widget may not have loaded correctly."
+//     );
+//   }
 
-  await runtimeFilter.click();
+//   await runtimeFilter.click();
 
-  // Select Pressure batches
-  await selectBatchForDataPoint(page, "Pressure", "BATCH_A000");
-  await selectBatchForDataPoint(page, "Pressure", "BATCH_A001");
+//   // Select Pressure batches
+//   await selectBatchForDataPoint(page, "Pressure", "BATCH_A000");
+//   await selectBatchForDataPoint(page, "Pressure", "BATCH_A001");
 
-  // Select Temperature batches
-  await selectBatchForDataPoint(page, "Temperature", "BATCH_A002");
-  await selectBatchForDataPoint(page, "Temperature", "BATCH_A003");
+//   // Select Temperature batches
+//   await selectBatchForDataPoint(page, "Temperature", "BATCH_A002");
+//   await selectBatchForDataPoint(page, "Temperature", "BATCH_A003");
 
-  // Enable Batch per data point
-  await page.getByText("Batch per data point").click();
+//   // Enable Batch per data point
+//   await page.getByText("Batch per data point").click();
 
-  // Save batch selections
-  await page.getByRole("button", { name: "OK" }).click();
-}
+//   // Save batch selections
+//   await page.getByRole("button", { name: "OK" }).click();
+// }
+// export async function applySingleDatapointToRuntimeFilter(
+//   page: Page,
+//   targetWidget: Locator
+// ) {
+//   // Open runtime filter
+//   const runtimeFilter = targetWidget.locator(
+//     '.widget-action-icons [title="Filter"]'
+//   );
 
+//   if ((await runtimeFilter.count()) === 0) {
+//     throw new Error(
+//       "Runtime Filter button not found. " +
+//         "Playwright might be stuck or the widget may not have loaded correctly."
+//     );
+//   }
+
+//   await runtimeFilter.click();
+
+//   // Select Pressure batches
+//   await selectBatchForDataPoint(page, "Pressure", "BATCH_A000");
+ 
+//   // Enable Batch per data point
+//   await page.getByText("Batch per data point").click();
+
+//   // Save batch selections
+//   await page.getByRole("button", { name: "OK" }).click();
+// }
 export async function setSeriesType(page: Page, seriesType: string) {
   const seriesTypeInput = GeneralSettingsLocators.seriesTypeInput(page);
 
@@ -1715,4 +1756,95 @@ export async function setMaxInstantaneousPoints(
   await maxPointsInput.press("ControlOrMeta+a");
   await maxPointsInput.fill(value);
   await maxPointsInput.press("Enter");
+}
+
+
+
+
+
+
+
+export async function verifyLinkDashboardAction(
+  page: Page,
+  widgetType: string,
+) {
+  // Switch to Viewer
+  await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+  // Save dashboard
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  // Verify current dashboard
+  const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
+
+  await expect(dashboardName).toHaveAttribute(
+    "title",
+    TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+    { timeout: 20000 },
+  );
+
+  // Get widget and double-click
+  const widget = await getDroppedWidgetByUuid(page, widgetType);
+  await widget.dblclick();
+
+  // Handle Save Your Progress popup if it appears
+  const saveDialog = page.getByRole("dialog", {
+    name: "Save Your Progress",
+  });
+
+  try {
+    await saveDialog.waitFor({
+      state: "visible",
+      timeout: 3000,
+    });
+
+    await saveDialog.getByRole("button", {
+      name: "Save",
+      exact: true,
+    }).click();
+
+    console.log("Save Your Progress popup appeared. Changes saved.");
+  } catch {
+    console.log("Save Your Progress popup did not appear. Continuing test.");
+  }
+
+  // Verify linked dashboard is opened
+  await expect(
+    page.locator('//p[contains(@class,"truncate")]'),
+  ).toContainText(
+    TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+  );
+}
+
+
+
+export async function verifyActionNone(
+  page: Page,
+  widgetType: string,
+) {
+  // Switch to Viewer
+  await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+  // Save dashboard
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  // Verify current dashboard
+  const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
+
+  await expect(dashboardName).toHaveAttribute(
+    "title",
+    TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+    { timeout: 20000 },
+  );
+
+  // Get widget and click
+  const widget = await getDroppedWidgetByUuid(page, widgetType);
+  await widget.click();
+
+  // Verify dashboard has not navigated
+  await expect(dashboardName).toHaveAttribute(
+    "title",
+    TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+    { timeout: 20000 },
+  );
 }
