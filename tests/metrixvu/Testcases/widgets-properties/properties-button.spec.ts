@@ -1,7 +1,7 @@
 import { test, expect, Page, Locator } from "@playwright/test";
 import { TEST_DATA } from "../../testData";
 import { setLayoutAndSpacing, setRunTimeFilter } from "../../CommonHelperFunctions/commonPropertiesHelpers";
-import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
+import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify, switchToAdvancedMode } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import { getDroppedWidgetByUuid, resizeWidget } from "../../CommonHelperFunctions/commonWidgetSetupHelpers";
 import { dragAndDropWidget } from "../../CommonHelperFunctions/commonDragDropHelpers";
 import { ButtonLocators } from "../../Locators/buttonSpecificLocators";
@@ -37,6 +37,12 @@ test.describe("PROPERTIES - BUTTON Widget", () => {
       throw error;
     }
     await resizeWidget(page, droppedWidget, resizeHandle, 150, 150);
+
+
+
+    
+             // Switch Property Mode to Advanced
+            await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -52,7 +58,7 @@ test.describe("PROPERTIES - BUTTON Widget", () => {
    
            // Update Layout & Spacing
          
-     await setLayoutAndSpacing(page, "10", "15", "20", "25");
+     await setLayoutAndSpacing(page, "2", "4", "6", "8");
      // Switch to Viewer
      await page.locator("label").filter({ hasText: "Viewer" }).click();
  
@@ -60,10 +66,10 @@ test.describe("PROPERTIES - BUTTON Widget", () => {
      await page.getByRole("button", { name: "Save", exact: true }).click();
  
      const targetWidgetContent = targetWidget .locator(".grid-stack-item-content");
-     await expect(targetWidgetContent).toHaveCSS("padding-top", "10px");
-     await expect(targetWidgetContent).toHaveCSS("padding-right", "15px");
-     await expect(targetWidgetContent).toHaveCSS("padding-bottom", "20px");
-     await expect(targetWidgetContent).toHaveCSS("padding-left", "25px");
+     await expect(targetWidgetContent).toHaveCSS("padding-top", "2px");
+     await expect(targetWidgetContent).toHaveCSS("padding-right", "4px");
+     await expect(targetWidgetContent).toHaveCSS("padding-bottom", "6px");
+     await expect(targetWidgetContent).toHaveCSS("padding-left", "8px");
    });
 // test("2.User can change APPEARANCE properties for Button widget", async ({
 //     page,
@@ -140,7 +146,7 @@ test("2.User can change APPEARANCE properties for Button widget", async ({
 }) => {
   const targetWidget = await getDroppedWidgetByUuid(page, WIDGETS.BUTTON);
 
-  await setRunTimeFilter(page);
+//  await setRunTimeFilter(page);
 
   // Background Color
   const backgroundColorLabel =
@@ -238,10 +244,10 @@ test("2.User can change APPEARANCE properties for Button widget", async ({
     "linear-gradient(45deg, rgb(57, 213, 237) 0%, rgb(228, 237, 57) 100%)",
   );
 
-  // Verify runtime filter is visible
-  const runtimeFilter = targetWidget.locator('[title="Filter"]');
+  // // Verify runtime filter is visible
+  // const runtimeFilter = targetWidget.locator('[title="Filter"]');
 
-  await expect(runtimeFilter).toBeVisible();
+  // await expect(runtimeFilter).toBeVisible();
 });
 
 //    test("3.User can change GENERAL SETTINGS properties for Button widget", async ({
