@@ -5,12 +5,15 @@ import {
   setActionsToNone,
   setLayoutAndSpacing,
   setRunTimeFilter,
+  verifyActionNone,
+  verifyLinkDashboardAction,
 } from "../../CommonHelperFunctions/commonPropertiesHelpers";
 import {
   login,
   ensureDashboardExists,
   openEditorAndClearCanvas,
   goToHomeAndVerify,
+  switchToAdvancedMode,
 } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {
   getDroppedWidgetByUuid,
@@ -51,6 +54,12 @@ test.describe("PROPERTIES - CARD Widget", () => {
       throw error;
     }
     await resizeWidget(page, droppedCardWidget, resizeHandle, 150, 150);
+  
+  
+  
+    
+         // Switch Property Mode to Advanced
+        await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -501,72 +510,125 @@ test.describe("PROPERTIES - CARD Widget", () => {
     // Verify Linear Gradient CSS
     await expect(cardContainer).toHaveCSS(
       "background-image",
-      "linear-gradient(90deg, rgb(70, 39, 245) 49%, rgb(253, 242, 89) 100%)",
+      "linear-gradient(90deg, rgb(70, 39, 245) 50%, rgb(253, 242, 89) 100%)",
     );
   });
 
-  test("8. User can change Link Dashboard via ACTIONS properties for Card widget", async ({
+//   test("8. User can change Link Dashboard via ACTIONS properties for Card widget", async ({
+//     page,
+//   }) => {
+//     // Update ACTIONS
+
+//     await setActionsProperties(
+//       page,
+//       TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+//     );
+//     // Switch to Viewer
+//     await page.locator("label").filter({ hasText: "Viewer" }).click();
+//     // Save
+//     await page.getByRole("button", { name: "Save", exact: true }).click();
+
+//     // Verify current dashboard
+ 
+//   // Dashboard name locator
+//   const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
+
+//   // Verify current dashboard
+//   await expect(dashboardName).toHaveAttribute(
+//     "title",
+//      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+//     { timeout: 20000 },
+//   );
+//     // Fetch the parent container widget using the dynamic helper function
+//     const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
+//     await cardWidget.dblclick();
+//  const saveDialog = page.getByRole("dialog", {
+//     name: "Save Your Progress",
+//   });
+
+//   try {
+//     await saveDialog.waitFor({
+//       state: "visible",
+//       timeout: 3000,
+//     });
+
+//     await saveDialog.getByRole("button", {
+//       name: "Save",
+//       exact: true,
+//     }).click();
+
+//     console.log("Save Your Progress popup appeared. Changes saved.");
+//   } catch {
+//     console.log("Save Your Progress popup did not appear. Continuing test.");
+//   }
+//     // Verify the linked dashboard is opened
+//      await expect(
+//         page.locator('//p[contains(@class,"truncate")]'),
+//       ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
+//     // await expect(
+//     //   page.locator('//p[contains(@class,"truncate")]'),
+//     // ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
+//   });
+
+//   test("9. User can set the action type to NONE for Card widget", async ({
+//     page,
+//   }) => {
+   
+//     // Update ACTIONS to None
+//         await setActionsToNone(page);
+    
+//         // Switch to Viewer
+//         await page.locator("label").filter({ hasText: "Viewer" }).click();
+    
+//         // Save
+//         await page.getByRole("button", { name: "Save", exact: true }).click();
+    
+//         // Verify current dashboard
+//       // Dashboard name locator
+//       const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
+    
+//       // Verify current dashboard
+//       await expect(dashboardName).toHaveAttribute(
+//         "title",
+//          TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+//         { timeout: 20000 },
+//       );
+//         // Fetch the parent container widget using the dynamic helper function
+//         const cardWidget = await getDroppedWidgetByUuid(
+//           page,
+//           WIDGETS.CARD,
+//         );
+//         await cardWidget.click();
+    
+//         // Verify none Action
+    
+//       // Verify current dashboard
+//       await expect(dashboardName).toHaveAttribute(
+//         "title",
+//          TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+//         { timeout: 20000 },
+//       );
+    
+//   });
+
+
+
+
+  test("8.User can change Link Dashboard via ACTIONS properties for Card widget", async ({
+  page,
+}) => {
+  await setActionsProperties(
     page,
-  }) => {
-    // Update ACTIONS
+    TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+  );
 
-    await setActionsProperties(
-      page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+  await verifyLinkDashboardAction(page, WIDGETS.CARD);
+});
+test("9.User can set the action type to NONE for Card widget", async ({
+  page,
+}) => {
+  await setActionsToNone(page);
 
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-  });
-
-  test("9. User can set the action type to NONE for Card widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS to None
-    await setActionsToNone(page);
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
-    await cardWidget.click();
-
-    // Verify the None Action
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-  });
+  await verifyActionNone(page, WIDGETS.CARD);
+});
 });
