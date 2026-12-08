@@ -12,7 +12,6 @@ export async function login(
   password: string = process.env.TEST_PASSWORD!,
 ): Promise<void> {
   try {
-    
     await page.goto(process.env.BASE_URL!, {
       timeout: 60000,
       waitUntil: "domcontentloaded",
@@ -54,20 +53,20 @@ export async function turnDarkMode(page: Page) {
   //   .getByRole("button")
   //   .filter({ hasText: "Toggle Light/Dark Mode" });
 
-const themeToggle = page.getByTestId('theme-toggle-btn');
+  const themeToggle = page.getByTestId("theme-toggle-btn");
 
   if ((await themeToggle.count()) === 0) {
     throw new Error(
-      "Toggle Light/Dark Mode button not found. Playwright might be stuck or the page may not have loaded correctly. Please try rerunning the test case."
+      "Toggle Light/Dark Mode button not found. Playwright might be stuck or the page may not have loaded correctly. Please try rerunning the test case.",
     );
   }
 
   await themeToggle.click();
-await page.getByRole('banner').getByRole('button').filter({ hasText: /^$/ }).click();
-
-
-
-
+  await page
+    .getByRole("banner")
+    .getByRole("button")
+    .filter({ hasText: /^$/ })
+    .click();
 }
 
 /**
@@ -92,11 +91,15 @@ export async function ensureDashboardExists(
   await page.locator(".dx-texteditor-input-container.dx-tag-container").click();
   await page.getByText("Administrator").click();
 
-  await page.locator('.space-y-4 > div:nth-child(3)').click();
-  await page.getByText('Property Panel in Viewer').click();
-  await page.getByText('Allow property panel to be').click();
-  await page.getByRole('button', { name: 'OFF' }).nth(2).click();
-  await page.getByText('Property Panel in Viewer ENABLED Allow property panel to be visible and').click();
+  await page.locator(".space-y-4 > div:nth-child(3)").click();
+  await page.getByText("Property Panel in Viewer").click();
+  await page.getByText("Allow property panel to be").click();
+  await page.getByRole("button", { name: "OFF" }).nth(2).click();
+  await page
+    .getByText(
+      "Property Panel in Viewer ENABLED Allow property panel to be visible and",
+    )
+    .click();
 
   await page.getByRole("button", { name: "Create Dashboard" }).click();
 
@@ -128,14 +131,14 @@ export async function openEditorAndClearCanvas(
     .waitFor({ state: "visible", timeout: 15000 });
 
   // 2. Handle the favorite popup quickly if it shows up
-//   const closePopup = page
-//     .locator("mi-favourite-data-points-modal")
-//     .getByRole("button")
-//     .filter({ hasText: /^\$/ });
+  //   const closePopup = page
+  //     .locator("mi-favourite-data-points-modal")
+  //     .getByRole("button")
+  //     .filter({ hasText: /^\$/ });
 
-//   if (await closePopup.isVisible({ timeout: 5000 }).catch(() => false)) {
-//     await closePopup.click();
-//   }
+  //   if (await closePopup.isVisible({ timeout: 5000 }).catch(() => false)) {
+  //     await closePopup.click();
+  //   }
 
   // Handle the Favourite Data Points popup if it appears
   const favouriteDataPointsModal = page
@@ -152,7 +155,7 @@ export async function openEditorAndClearCanvas(
     {
       name: "Favourite Data Points",
       exact: true,
-    }
+    },
   );
 
   try {
@@ -178,21 +181,21 @@ export async function openEditorAndClearCanvas(
       console.log("Favourite Data Points popup closed successfully.");
     } catch (error) {
       throw new Error(
-        `Failed to click Cancel or close the Favourite Data Points popup. ${error}`
+        `Failed to click Cancel or close the Favourite Data Points popup. ${error}`,
       );
     }
   } catch (error) {
     if (
       error instanceof Error &&
       error.message.includes(
-        "Failed to click Cancel or close the Favourite Data Points popup."
+        "Failed to click Cancel or close the Favourite Data Points popup.",
       )
     ) {
       throw error;
     }
 
     console.log(
-      "Favourite Data Points popup did not become visible within 5 seconds. Continuing..."
+      "Favourite Data Points popup did not become visible within 5 seconds. Continuing...",
     );
   }
 
@@ -211,51 +214,7 @@ export async function openEditorAndClearCanvas(
     .locator(".widget-loader")
     .waitFor({ state: "hidden", timeout: 5000 })
     .catch(() => {});
-
-
-
-    
 }
-
-// export async function deleteAllWidgets(page: Page): Promise<void> {
-//   console.log("Deleting all existing widgets...");
-
-//   const gridStack = page.locator(".grid-stack");
-
-//   await gridStack.waitFor({
-//     state: "visible",
-//     timeout: 5000,
-//   });
-
-//   // Select all widgets
-//   await gridStack.click();
-//   await page.keyboard.press("ControlOrMeta+A");
-//   await page.waitForTimeout(300);
-
-//   // Press keyboard Delete
-//   await page.keyboard.press("Delete");
-//   await page.waitForTimeout(500);
-
-//   const deletePopup = page.getByText('Confirm Widget Deletion');
-
-// if (await deletePopup.isVisible().catch(() => false)) {
-//   console.log("Delete confirmation popup is visible.");
-
-//   const confirmDelete = page.getByRole("button", {
-//     name: "Delete",
-//     exact: true,
-//   });
-
-//   await confirmDelete.click();
-//   await page.waitForTimeout(1000);
-
-//   console.log("Delete confirmed.");
-// } else {
-//   console.log("Delete confirmation popup is not visible.");
-// }
-// await gridStack.click();
-
-// }
 
 export async function deleteAllWidgets(page: Page): Promise<void> {
   console.log("Deleting all existing widgets...");
@@ -332,7 +291,39 @@ export async function deleteAllWidgets(page: Page): Promise<void> {
 
   console.log(`Remaining widgets: ${await widgets.count()}`);
 }
+export async function switchToAdvancedMode(page: Page): Promise<void> {
+  try {
+    const settingModeHeader = page.getByTestId(
+      "prop-container-setting-mode",
+    );
 
+    await settingModeHeader.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await settingModeHeader.click();
+
+    const advancedModeBtn = page.getByTestId(
+      "prop-control-setting-advanced",
+    );
+
+    await advancedModeBtn.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await advancedModeBtn.click();
+
+    console.log("Successfully switched Property Mode to Advanced.");
+  } catch (error) {
+    console.error(
+      "Failed to switch Property Mode to Advanced. Playwright might be stuck.",
+    );
+    console.error(error);
+    throw error;
+  }
+}
 //** Navigates back Home and confirms the dashboard card is visible after performing test case */
 export async function goToHomeAndVerify(
   page: Page,
@@ -345,9 +336,18 @@ export async function goToHomeAndVerify(
 
   const loaderOverlay = page.locator(".widget-loader-overlay");
   const loaderIndicator = page.locator(".widget-loader");
-  const homeBtn = page.locator(
-    "//button[.//span[normalize-space()='Go to Home']]",
-  );
+  // const homeBtn = page.locator(
+  //   "//button[.//span[normalize-space()='Go to Home']]",
+  // );
+  // Locate Home button using its ID
+  const homeBtn = page.locator("#header-home-btn");
+
+  // Verify Home button exists and is visible
+  if ((await homeBtn.count()) === 0 || !(await homeBtn.isVisible())) {
+    throw new Error(
+      "Home button with ID 'header-home-btn' not found or not visible. Playwright might be stuck.",
+    );
+  }
 
   await homeBtn.click();
   try {
@@ -425,7 +425,9 @@ export async function openDashboardInEditor(
     await closePopup.click({ timeout: 3000 }).catch(() => {});
   }
 
-  await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
+  await page
+    .waitForLoadState("networkidle", { timeout: 10000 })
+    .catch(() => {});
 
   await page
     .locator(".widget-loader-overlay")
@@ -440,8 +442,6 @@ export async function openDashboardInEditor(
   console.log("Dashboard opened in Editor mode.");
 }
 
-
-
 export async function copyPasteWidget(page: Page): Promise<void> {
   try {
     console.log("Copying the configured Widget...");
@@ -455,19 +455,17 @@ export async function copyPasteWidget(page: Page): Promise<void> {
     console.log("PASS: Widget copied and pasted successfully.");
   } catch (error) {
     console.error(
-      "COPY-PASTE OF Widget FAILED: Unable to copy or paste the configured Bar Chart."
+      "COPY-PASTE OF Widget FAILED: Unable to copy or paste the configured Bar Chart.",
     );
     console.error("Issue:", error);
     throw error;
   }
 }
 
-
-
 export async function dragPastedWidget(
   page: Page,
   originalWidget: Locator,
-  pastedWidget: Locator
+  pastedWidget: Locator,
 ): Promise<void> {
   try {
     console.log("Moving pasted widget horizontally to the right...");
@@ -476,7 +474,7 @@ export async function dragPastedWidget(
 
     if (!pastedBox) {
       throw new Error(
-        "DRAG FAILED: Unable to determine the position of the pasted widget."
+        "DRAG FAILED: Unable to determine the position of the pasted widget.",
       );
     }
 
@@ -499,18 +497,136 @@ export async function dragPastedWidget(
 
     await expect(
       originalWidget,
-      "DRAG FAILED: Original widget is no longer visible."
+      "DRAG FAILED: Original widget is no longer visible.",
     ).toBeVisible();
 
     await expect(
       pastedWidget,
-      "DRAG FAILED: Pasted widget is no longer visible after dragging."
+      "DRAG FAILED: Pasted widget is no longer visible after dragging.",
     ).toBeVisible();
 
     console.log("PASS: Pasted widget drag completed.");
   } catch (error) {
     console.error("DRAG FAILED: Unable to move the pasted widget.");
     console.error("Issue:", error);
+    throw error;
+  }
+}
+
+export async function disablePropertyPanelInViewer(
+  page: Page,
+  dashboardName: string,
+): Promise<void> {
+  try {
+    // Navigate to Home and save dashboard progress
+    await page.getByTestId("header-home-btn").click();
+
+    const saveDialog = page.getByRole("dialog", {
+      name: "Save Your Progress",
+    });
+
+    await saveDialog.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await saveDialog
+      .getByRole("button", {
+        name: "Save",
+        exact: true,
+      })
+      .click();
+
+    // Open dashboard details
+    const dashboardHeading = page.getByRole("heading", {
+      name: dashboardName,
+      exact: true,
+    });
+
+    await dashboardHeading.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    await dashboardHeading.click();
+
+    await page
+      .getByRole("button", { name: "Edit dashboard details" })
+      .first()
+      .click();
+
+    // Open Property Panel in Viewer settings
+    await page
+      .getByTestId("prop-label-dashboard-property-panel-in-viewer")
+      .click();
+
+    const propertyPanelSwitch = page.getByTestId(
+      "prop-input-dashboard-property-panel-in-viewer",
+    );
+
+    await propertyPanelSwitch.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
+
+    const isEnabled = await propertyPanelSwitch.getAttribute("aria-pressed");
+
+    if (isEnabled === "true") {
+      await page
+        .getByTestId("prop-status-dashboard-property-panel-in-viewer")
+        .click();
+
+      await propertyPanelSwitch.click();
+
+      await expect(propertyPanelSwitch).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+
+      await page
+        .getByTestId("prop-status-dashboard-property-panel-in-viewer")
+        .click();
+
+      console.log("Property Panel in Viewer successfully disabled.");
+    } else {
+      console.log("Property Panel in Viewer is already disabled.");
+    }
+
+    // Save updated dashboard settings
+    await page.getByRole("button", { name: "Update Dashboard" }).click();
+
+    // Reopen dashboard in Editor mode
+    await page
+      .getByRole("heading", {
+        name: dashboardName,
+        exact: true,
+      })
+      .click();
+
+    // await page
+    //   .getByRole("button", { name: "Editor" })
+    //   .first()
+    //   .click();
+    const dashboardCard = page.locator("div.group").filter({
+      has: page.getByRole("heading", {
+        name: dashboardName,
+        exact: true,
+      }),
+    });
+
+    await dashboardCard
+      .getByRole("button", { name: "Edit dashboard details" })
+      .click();
+   
+
+    console.log(
+      `Dashboard "${dashboardName}" reopened in Editor mode with Property Panel in Viewer disabled.`,
+    );
+  } catch (error) {
+    console.error(
+      `Failed to disable Property Panel in Viewer for "${dashboardName}".`,
+    );
+    console.error(error);
     throw error;
   }
 }
