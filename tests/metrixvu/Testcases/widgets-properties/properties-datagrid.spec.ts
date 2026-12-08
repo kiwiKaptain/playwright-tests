@@ -4,12 +4,15 @@ import {
   setActionsProperties,
   setLayoutAndSpacing,
   setActionsToNone,
+  verifyLinkDashboardAction,
+  verifyActionNone,
 } from "../../CommonHelperFunctions/commonPropertiesHelpers";
 import {
   login,
   ensureDashboardExists,
   openEditorAndClearCanvas,
   goToHomeAndVerify,
+  switchToAdvancedMode,
 } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {
   getDroppedWidgetByUuid,
@@ -28,17 +31,23 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
     await openEditorAndClearCanvas(page, dashboardCard);
     // Create ONLY 1 DATAGRID
     await setupWidgets(page, WIDGETS.DATAGRID, 1);
-       // Click the Data Grid widget
-  const dataGridWidget = await getDroppedWidgetByUuid(
-    page,
-    WIDGETS.DATAGRID,
-  );
+    // Click the Data Grid widget
+    const dataGridWidget = await getDroppedWidgetByUuid(
+      page,
+      WIDGETS.DATAGRID,
+    );
+    
+    await dataGridWidget.click();
+    
+          // Switch Property Mode to Advanced
+                      await switchToAdvancedMode(page);
 
-  await dataGridWidget.click();
+
   });
 
   test.afterEach(async ({ page }) => {
     await goToHomeAndVerify(page, dashboardName);
+
   });
 
   test("1.User can change LAYOUT & SPACING properties for data grid widget", async ({
@@ -46,7 +55,7 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
   }) => {
     // Update Layout & Spacing
 
-    await setLayoutAndSpacing(page, "10", "15", "20", "25");
+    await setLayoutAndSpacing(page, "2", "4", "6", "8");
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
 
@@ -57,13 +66,80 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
     const targetWidgetContent = targetWidget.locator(
       ".grid-stack-item-content",
     );
-    await expect(targetWidgetContent).toHaveCSS("padding-top", "10px");
-    await expect(targetWidgetContent).toHaveCSS("padding-right", "15px");
-    await expect(targetWidgetContent).toHaveCSS("padding-bottom", "20px");
-    await expect(targetWidgetContent).toHaveCSS("padding-left", "25px");
+    await expect(targetWidgetContent).toHaveCSS("padding-top", "2px");
+    await expect(targetWidgetContent).toHaveCSS("padding-right", "4px");
+    await expect(targetWidgetContent).toHaveCSS("padding-bottom", "6px");
+    await expect(targetWidgetContent).toHaveCSS("padding-left", "8px");
   });
+  test("2. User can check runtimefilter BATCH FILTER properties for data grid widget", async ({
+    page,
+  }) => {
+    
 
-  test("2. User can change APPEARANCE properties for data grid widget", async ({
+    // ============================================================
+    // Runtime Filter Required
+    // ============================================================
+
+    const runtimeFilterRequiredLabel =
+      DataGridLocators.runtimeFilterRequiredLabel(page);
+
+    if ((await runtimeFilterRequiredLabel.count()) === 0) {
+      throw new Error(
+        "Test ID 'prop-label-common-runtime-filter-required' not found. " +
+          "Playwright might be stuck hence may not have loaded test correctly. Please try rerunning the test case.",
+      );
+    }
+
+    await runtimeFilterRequiredLabel.click();
+
+    const runtimeFilterRequiredInput =
+      DataGridLocators.runtimeFilterRequiredInput(page);
+
+    if ((await runtimeFilterRequiredInput.count()) === 0) {
+      throw new Error(
+        "Test ID 'prop-input-common-runtime-filter-required' not found. " +
+          "Playwright might be stuck hence may not have loaded test correctly. Please try rerunning the test case.",
+      );
+    }
+
+    const isRuntimeFilterRequiredChecked =
+      (await runtimeFilterRequiredInput.getAttribute("aria-checked")) ===
+      "true";
+
+    if (!isRuntimeFilterRequiredChecked) {
+      await runtimeFilterRequiredInput.click();
+    }
+
+    // ============================================================
+    // Switch to Viewer
+    // ============================================================
+
+    await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+    // ============================================================
+    // Save
+    // ============================================================
+
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  
+    // ============================================================
+    // Verify Runtime Filter in Viewer
+    // ============================================================
+    const runtimeFilterIcon = page.locator(
+      'div.widget-viewer-icon[id^="viewer-icon-"] div[title="Filter"]',
+    );
+
+    await expect(runtimeFilterIcon.first()).toBeVisible({
+      timeout: 10000,
+    });
+    if ((await runtimeFilterIcon.count()) === 0) {
+      throw new Error(
+        "Runtime Filter icon not found in Viewer. The Runtime Filter Required property might not have been enabled, or the Data Grid widget may not have loaded correctly. Please try rerunning the test case.",
+      );
+    }
+  });
+  test("3. User can change APPEARANCE properties for data grid widget", async ({
     page,
   }) => {
     // ============================================================
@@ -393,7 +469,7 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
     console.log("All Data Grid Appearance properties verified successfully.");
   });
 
-  test("3. User can change PAGING properties for data grid widget", async ({
+  test("4. User can change PAGING properties for data grid widget", async ({
     page,
   }) => {
     // ============================================================
@@ -539,7 +615,7 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
       );
     }
   });
-  test("4. User can change SORTING properties for data grid widget", async ({
+  test("5. User can change SORTING properties for data grid widget", async ({
     page,
   }) => {
     // ============================================================
@@ -681,7 +757,7 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
     }
   });
 
-  test("5. User can change COLUMN RESIZE properties for data grid widget", async ({
+  test("6. User can change COLUMN RESIZE properties for data grid widget", async ({
     page,
   }) => {
     
@@ -830,7 +906,7 @@ test.describe("PROPERTIES - DATA GRID Widget", () => {
 
 
  
-test("6. User can change FILTER ROW properties for data grid widget", async ({
+test("7. User can change FILTER ROW properties for data grid widget", async ({
   page,
 }) => {
   // ============================================================
@@ -925,7 +1001,7 @@ try {
 });
 
 
-test("7. User can change SEARCH properties for data grid widget", async ({
+test("8. User can change SEARCH properties for data grid widget", async ({
     page,
   }) => {
     
@@ -1025,7 +1101,7 @@ try {
 
 
   });
-  test("8. User can change COLUMN CHOOSER properties for data grid widget", async ({
+  test("9. User can change COLUMN CHOOSER properties for data grid widget", async ({
     page,
   }) => {
     // ============================================================
@@ -1120,67 +1196,24 @@ if (await statusHeader.count() === 0) {
 
 
   });
-  test("9 .User can change Link Dashboard via ACTIONS properties for data grid widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS
+  
 
-    await setActionsProperties(
-      page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
 
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.DATAGRID);
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-  });
-  test("10. User can set the action type to NONE for data grid widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS to None
-    await setActionsToNone(page);
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.DATAGRID);
-    await cardWidget.click();
-
-    // Verify the None Action
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-  });
+   test("10. User can change Link To Dashboard via ACTIONS properties for Datagrid widget", async ({
+          page,
+        }) => {
+          await setActionsProperties(
+            page,
+            TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+          );
+        
+          await verifyLinkDashboardAction(page, WIDGETS.DATAGRID);
+        });
+        test("11. User can set the action type to NONE for Datagrid widget", async ({
+          page,
+        }) => {
+          await setActionsToNone(page);
+        
+          await verifyActionNone(page, WIDGETS.DATAGRID);
+        });
 });
