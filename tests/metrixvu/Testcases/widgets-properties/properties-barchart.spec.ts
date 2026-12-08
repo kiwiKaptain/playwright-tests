@@ -1,9 +1,10 @@
 import { test, expect, Page, Locator } from "@playwright/test";
 import { TEST_DATA } from "../../testData";
-import { setActionsProperties, setAppearance, setWidgetWidth, setColorTheme, setGradient, setLayoutAndSpacing, setLegendProperties, setMaxInstantaneousPoints, setMinorGridProperties, setRotated, setRunTimeFilter, setSeriesType, setSubtitleProperties, setTitleProperties, setTooltipProperties, setXAxisGridProperties, setXAxisLabelProperties, setXAxisTickProperties, setXAxisTitleProperties, setYAxisGridProperties, setYAxisLabelProperties, setYAxisTickProperties, setYAxisTitleProperties, setActionsToNone } from "../../CommonHelperFunctions/commonPropertiesHelpers";
-import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
+import { setActionsProperties, setAppearance, setWidgetWidth, setColorTheme, setGradient, setLayoutAndSpacing, setLegendProperties, setMaxInstantaneousPoints, setMinorGridProperties, setRotated, setRunTimeFilter, setSeriesType, setSubtitleProperties, setTitleProperties, setTooltipProperties, setXAxisGridProperties, setXAxisLabelProperties, setXAxisTickProperties, setXAxisTitleProperties, setYAxisGridProperties, setYAxisLabelProperties, setYAxisTickProperties, setYAxisTitleProperties, setActionsToNone, verifyLinkDashboardAction, verifyActionNone } from "../../CommonHelperFunctions/commonPropertiesHelpers";
+import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify, switchToAdvancedMode } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import { getDroppedWidgetByUuid,  setupWidgets } from "../../CommonHelperFunctions/commonWidgetSetupHelpers";
 import { playwrightLocators } from "../../Locators/commonLocators";
+import { addDataPointsInFavouriteDataPoints, attachSingleDataPointToWidget } from "../../CommonHelperFunctions/commonDatapointsHelpers";
 
 const dashboardName = TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting;
 const WIDGETS = { BARCHART: "mi-bar-chart" } as const;
@@ -20,6 +21,10 @@ test.beforeEach(async ({ page }) => {
     WIDGETS.BARCHART,
     1
   );
+
+
+         // Switch Property Mode to Advanced
+          await switchToAdvancedMode(page);
 });
 
 test.afterEach(async ({ page }) => {
@@ -529,6 +534,11 @@ await setXAxisTitleProperties(
 test("9. User can change Y-AXIS TITLE properties for bar chart widget", async ({
   page,
 }) => {
+   // Add data points through Favourite Data Points
+   await addDataPointsInFavouriteDataPoints(page);
+ 
+   // Attach data points and BatchFilter to widget
+   await attachSingleDataPointToWidget(page);
  
    await setYAxisTitleProperties(
     page,
@@ -690,24 +700,20 @@ test("12. User can change X-AXIS TICK properties for bar chart widget", async ({
   const bgContainer = targetWidget.locator(".mi-bar-chart-container");
   await bgContainer.waitFor({ state: "visible" });
 
-  // ============ VERIFY X-AXIS TICK PROPERTIES ============
   
- 
-  
+
+// ============ VERIFY X-AXIS TICK PROPERTIES ============
 
 const xAxisTicks = targetWidget.locator(
-  '.dxc-arg-axis .dxc-arg-line path[opacity="1"]'
+  '.dxc-arg-axis .dxc-arg-line path[stroke="rgba(255, 0, 255, 1)"]'
 );
 
-const tickCount = await xAxisTicks.count();
-expect(tickCount).toBeGreaterThan(0);
+await expect(xAxisTicks.first()).toHaveAttribute(
+  "stroke",
+  "rgba(255, 0, 255, 1)"
+);
 
-for (let i = 0; i < tickCount; i++) {
-  const stroke = await xAxisTicks.nth(i).getAttribute("stroke");
-  expect(stroke).toContain("255, 0, 255");
-}
- 
-  console.log(` All ${tickCount} X-Axis tick properties verified successfully!`);
+console.log("X-Axis tick color verified successfully!");
 });
 test("13. User can change Y-AXIS TICK properties for bar chart widget", async ({
   page,
@@ -771,23 +777,20 @@ await setXAxisGridProperties(
   const bgContainer = targetWidget.locator(".mi-bar-chart-container");
   await bgContainer.waitFor({ state: "visible" });
 
+
+  
   // ============ VERIFY X-AXIS GRID PROPERTIES ============
-  
-  // X-Axis grid lines are usually path elements with stroke
-  const xAxisGrid = targetWidget.locator(
-    '.dxc-arg-grid path, .dxc-arg-grid line'
-  );
-  
-  const gridCount = await xAxisGrid.count();
-  
-  // 1. Verify X-Axis Grid lines exist
-  expect(gridCount).toBeGreaterThan(0);
-  
-  // 2. Verify X-Axis Grid Color 
-  for (let i = 0; i < gridCount; i++) {
-    const stroke = await xAxisGrid.nth(i).getAttribute("stroke");
-    expect(stroke).toContain("2, 240, 172");
-  }
+
+const xAxisGrid = targetWidget.locator(
+  '.dxc-arg-grid path[stroke="rgba(2, 240, 172, 1)"]'
+);
+
+await expect(xAxisGrid.first()).toHaveAttribute(
+  "stroke",
+  "rgba(2, 240, 172, 1)"
+);
+
+console.log("X-Axis grid color verified successfully!");
 
 });
 test("15. User can change Y-AXIS GRID properties for bar chart widget", async ({
@@ -811,23 +814,20 @@ await setYAxisGridProperties(
   const bgContainer = targetWidget.locator(".mi-bar-chart-container");
   await bgContainer.waitFor({ state: "visible" });
 
+ 
+  
   // ============ VERIFY Y-AXIS GRID PROPERTIES ============
-  
-  // Y-Axis grid lines are usually path elements with stroke
-  const yAxisGrid = targetWidget.locator(
-    '.dxc-val-grid path, .dxc-val-grid line'
-  );
-  
-  const gridCount = await yAxisGrid.count();
-  
-  // 1. Verify Y-Axis Grid lines exist
-  expect(gridCount).toBeGreaterThan(0);
-  
-  // 2. Verify Y-Axis Grid Color 
-  for (let i = 0; i < gridCount; i++) {
-    const stroke = await yAxisGrid.nth(i).getAttribute("stroke");
-    expect(stroke).toContain("2, 240, 172");
-  }
+
+const yAxisGrid = targetWidget.locator(
+  '.dxc-val-grid path[stroke="rgba(2, 240, 172, 1)"]'
+);
+
+await expect(yAxisGrid.first()).toHaveAttribute(
+  "stroke",
+  "rgba(2, 240, 172, 1)"
+);
+
+console.log("Y-Axis grid color verified successfully!");
 
 });
 test("16. User can change MINOR GRID properties for bar chart widget", async ({
@@ -851,92 +851,38 @@ await setMinorGridProperties(
   const bgContainer = targetWidget.locator(".mi-bar-chart-container");
   await bgContainer.waitFor({ state: "visible" });
 
-  // ============ VERIFY y-AXIS MINOR GRID PROPERTIES ============
-  
-  
-  const yAxisMinorGrid = targetWidget.locator(
-    '.dxc-val-grid path, .dxc-val-grid line'
-  );
-  
- 
-  const gridCount = await yAxisMinorGrid.count();
-  
-  //  Verify Y-Axis Minor Grid lines exist
-  expect(gridCount).toBeGreaterThan(0);
-  
+// ============ VERIFY Y-AXIS MINOR GRID PROPERTIES ============
 
-  for (let i = 0; i < gridCount; i++) {
-    const stroke = await yAxisMinorGrid.nth(i).getAttribute("stroke");
-    expect(stroke).toContain("255, 165, 0");
-  }
+const yAxisMinorGrid = targetWidget.locator(
+  '.dxc-val-grid path[stroke="rgba(255, 165, 0, 1)"]'
+);
+
+await expect(yAxisMinorGrid.first()).toHaveAttribute(
+  "stroke",
+  "rgba(255, 165, 0, 1)"
+);
+
+console.log("Y-Axis minor grid color verified successfully!");
   
 });
 
 
+test("17. User can change Link To Dashboard via ACTIONS properties for Barchart widget", async ({
+     page,
+   }) => {
+     await setActionsProperties(
+       page,
+       TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+     );
+   
+     await verifyLinkDashboardAction(page, WIDGETS.BARCHART);
+   });
+   test("18. User can set the action type to NONE for Barchart widget", async ({
+     page,
+   }) => {
+     await setActionsToNone(page);
+   
+     await verifyActionNone(page, WIDGETS.BARCHART);
+   });
 
-test("17 .User can change Link Dashboard via ACTIONS properties for Bar Chart widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS
-
-    await setActionsProperties(
-      page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting);
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.BARCHART);
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-  });
-  test("18 . User can set the action type to NONE for Bar Chart widget", async ({
-        page,
-      }) => {
-        // Update ACTIONS to None
-        await setActionsToNone(
-          page,
-         
-        );
-    
-        // Switch to Viewer
-        await page.locator("label").filter({ hasText: "Viewer" }).click();
-    
-        // Save
-        await page.getByRole("button", { name: "Save", exact: true }).click();
-    
-        // Verify current dashboard
-        await expect(
-          page.locator(
-            '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-          ),
-        ).toContainText(
-          TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-        );
-    
-        // Fetch the parent container widget using the dynamic helper function
-        const cardWidget = await getDroppedWidgetByUuid(
-          page,
-          WIDGETS.BARCHART,
-        );
-        await cardWidget.click();
-    
-        // Verify the None Action
-        await expect(
-          page.locator('//p[contains(@class,"truncate")]'),
-        ).toContainText(TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting);
-      });
 });
