@@ -22,8 +22,10 @@ export const playwrightLocators = {
       page.getByTestId(`prop-control-title-vertical-alignment-${alignment}`),
     horizontalAlignment: (page: Page, alignment: string) =>
       page.getByTestId(`prop-control-title-horizontal-alignment-${alignment}`),
+    // fontWeightOption: (page: Page, weight: string) =>
+    //   page.getByLabel("Items").getByText(weight),
     fontWeightOption: (page: Page, weight: string) =>
-      page.getByLabel("Items").getByText(weight),
+  page.getByTestId(`prop-option-title-font-weight-${weight}`),
   },
   Subtitle: {
     text: (page: Page) => page.getByTestId("prop-input-title-subtitle-text"),
@@ -37,8 +39,10 @@ export const playwrightLocators = {
     fontWeight: (page: Page) =>
       page.getByTestId("prop-input-title-subtitle-font-weight"),
 
-    fontWeightOption: (page: Page, weight: string) =>
-      page.getByRole("listbox").getByText(weight),
+    // fontWeightOption: (page: Page, weight: string) =>
+    //   page.getByRole("listbox").getByText(weight),
+        fontWeightOption: (page: Page, weight: string) => 
+  page.getByTestId(`prop-option-title-subtitle-font-weight-${weight}`)
   },
   Legend: {
     visible: (page: Page) => page.getByTestId("prop-input-legend-visible"),
@@ -96,8 +100,10 @@ export const playwrightLocators = {
     fontWeight: (page: Page) =>
       page.getByTestId("prop-input-tooltip-font-weight"),
 
-    fontWeightOption: (page: Page, weight: string) =>
-      page.getByRole("listbox").getByText(weight),
+    // fontWeightOption: (page: Page, weight: string) =>
+    //   page.getByRole("listbox").getByText(weight),
+     fontWeightOption: (page: Page, weight: string) => 
+  page.getByTestId(`prop-option-tooltip-font-weight-${weight}`),
 
     color: (page: Page) => page.getByTestId("prop-input-tooltip-color"),
   },
