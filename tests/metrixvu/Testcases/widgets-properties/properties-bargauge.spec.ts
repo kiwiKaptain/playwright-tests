@@ -11,6 +11,8 @@ import {
   setSubtitleProperties,
   setTitleProperties,
   setTooltipProperties,
+  verifyActionNone,
+  verifyLinkDashboardAction,
 
 } from "../../CommonHelperFunctions/commonPropertiesHelpers";
 import {
@@ -18,6 +20,7 @@ import {
   ensureDashboardExists,
   openEditorAndClearCanvas,
   goToHomeAndVerify,
+  switchToAdvancedMode,
 } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {
   getDroppedWidgetByUuid,
@@ -42,6 +45,11 @@ test.describe("PROPERTIES - BAR-GAUGE Widget", () => {
     await openEditorAndClearCanvas(page, dashboardCard);
     // Create ONLY 1 BARGAUGE
     await setupWidgets(page, WIDGETS.BARGAUGE, 1);
+
+
+
+             // Switch Property Mode to Advanced
+                          await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -859,68 +867,89 @@ await titleTextInput.press("Enter");
     );
   });
 
-  test("12 .User can change Link Dashboard via ACTIONS properties for bar gauge widget", async ({
+  // test("12 .User can change Link Dashboard via ACTIONS properties for bar gauge widget", async ({
+  //   page,
+  // }) => {
+  //   // Update ACTIONS
+
+  //   await setActionsProperties(
+  //     page,
+  //     TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+  //   );
+  //   // Switch to Viewer
+  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
+  //   // Save
+  //   await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  //   // Verify current dashboard
+  //   await expect(
+  //     page.locator(
+  //       '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
+  //     ),
+  //   ).toContainText(
+  //     TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+  //   );
+  //   // Fetch the parent container widget using the dynamic helper function
+  //   const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.BARGAUGE);
+  //   await cardWidget.click();
+
+  //   // Verify the linked dashboard is opened
+  //   await expect(
+  //     page.locator('//p[contains(@class,"truncate")]'),
+  //   ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
+  // });
+
+  // test("13. User can set the action type to NONE for Bar Gauge widget", async ({
+  //   page,
+  // }) => {
+  //   // Update ACTIONS to None
+  //   await setActionsToNone(page);
+
+  //   // Switch to Viewer
+  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+  //   // Save
+  //   await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  //   // Verify current dashboard
+  //   await expect(
+  //     page.locator(
+  //       '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
+  //     ),
+  //   ).toContainText(
+  //     TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+  //   );
+
+  //   // Fetch the parent container widget using the dynamic helper function
+  //   const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.BARGAUGE);
+  //   await cardWidget.click();
+
+  //   // Verify the None Action
+  //   await expect(
+  //     page.locator('//p[contains(@class,"truncate")]'),
+  //   ).toContainText(
+  //     TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+  //   );
+  // });
+
+
+
+
+    test("12. User can change Link To Dashboard via ACTIONS properties for Bar gauge widget", async ({
     page,
   }) => {
-    // Update ACTIONS
-
     await setActionsProperties(
       page,
       TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
     );
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.BARGAUGE);
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
+  
+    await verifyLinkDashboardAction(page, WIDGETS.BARGAUGE);
   });
-
   test("13. User can set the action type to NONE for Bar Gauge widget", async ({
     page,
   }) => {
-    // Update ACTIONS to None
     await setActionsToNone(page);
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.BARGAUGE);
-    await cardWidget.click();
-
-    // Verify the None Action
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
+  
+    await verifyActionNone(page, WIDGETS.BARGAUGE);
   });
 });
