@@ -23,7 +23,8 @@ export const GaugeValueIndicatorLocators = {
 
   typeInput: (page: Page) =>
     page.getByTestId("prop-input-value-indicator-type"),
-
+  typeOption: (page: Page, type: string) =>
+  page.getByTestId(`prop-option-value-indicator-type-${type}`),
   offsetLabel: (page: Page) =>
     page.getByTestId("prop-label-value-indicator-offset"),
 
@@ -68,8 +69,13 @@ export const ScaleLabelLocators = {
   labelFontWeight: (page: Page) =>
     page.getByTestId("prop-input-scale-label-font-weight"),
 
-  labelFontWeightOption: (page: Page, fontWeight: string) =>
-    page.getByRole("listbox").getByText(fontWeight),
+  // labelFontWeightOption: (page: Page, fontWeight: string) =>
+  //   page.getByRole("listbox").getByText(fontWeight),
+
+
+       labelFontWeightOption: (page: Page, fontWeight: string) => 
+  page.getByTestId(`prop-option-scale-label-font-weight-${fontWeight}`),
+      
 };
 export const ScaleTickLocators = {
   scaleTickVisibleLabel: (page: Page) =>
