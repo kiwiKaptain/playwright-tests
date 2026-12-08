@@ -7,12 +7,15 @@ import {
   setLayoutAndSpacing,
   setRunTimeFilter,
   setTooltipProperties,
+  verifyActionNone,
+  verifyLinkDashboardAction,
 } from "../../CommonHelperFunctions/commonPropertiesHelpers";
 import {
   login,
   ensureDashboardExists,
   openEditorAndClearCanvas,
   goToHomeAndVerify,
+  switchToAdvancedMode,
 } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {
   getDroppedWidgetByUuid,
@@ -36,6 +39,11 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
     await openEditorAndClearCanvas(page, dashboardCard);
     // Create ONLY 1 SPARKLINE
     await setupWidgets(page, WIDGETS.SPARKLINE, 1);
+    
+    
+        
+                     // Switch Property Mode to Advanced
+                                  await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -46,7 +54,7 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
     page,
   }) => {
     // Update Layout & Spacing
-    await setLayoutAndSpacing(page, "5", "15", "20", "25");
+    await setLayoutAndSpacing(page, "2", "4", "6", "8");
 
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
@@ -58,10 +66,10 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
     const targetWidgetContent = targetWidget.locator(
       ".grid-stack-item-content",
     );
-    await expect(targetWidgetContent).toHaveCSS("padding-top", "5px");
-    await expect(targetWidgetContent).toHaveCSS("padding-right", "15px");
-    await expect(targetWidgetContent).toHaveCSS("padding-bottom", "20px");
-    await expect(targetWidgetContent).toHaveCSS("padding-left", "25px");
+    await expect(targetWidgetContent).toHaveCSS("padding-top", "2px");
+    await expect(targetWidgetContent).toHaveCSS("padding-right", "4px");
+    await expect(targetWidgetContent).toHaveCSS("padding-bottom", "6px");
+    await expect(targetWidgetContent).toHaveCSS("padding-left", "8px");
   });
 
   test("2. User can change APPEARANCE properties for sparkline chart widget", async ({
@@ -303,30 +311,7 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
     );
   }
 });
-  // test("4. User can apply WINLOSS for sparkline chart widget", async ({
-  //   page,
-  // }) => {
-  //   await page.getByTestId("prop-label-type").click();
-  //   await page.getByTestId("prop-input-type").click();
-  //   await page.getByText("winloss", { exact: true }).click();
-
-  //   // Switch to Viewer
-  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-  //   // Save
-  //   await page.getByRole("button", { name: "Save", exact: true }).click();
-
-  //   const targetWidget = await getDroppedWidgetByUuid(page, WIDGETS.SPARKLINE);
-
-  //   const sparkline = targetWidget.locator("#mi-sparkline-chart");
-
-  //   await expect(sparkline).toBeVisible();
-
-  //   // Verify all Win/Loss bars are rendered
-  //   const bars = sparkline.locator(".dxc-markers rect");
-
-  //   await expect(bars).toHaveCount(12);
-  // });
+ 
   test("4. User can apply WINLOSS for sparkline chart widget", async ({
     page,
   }) => {
@@ -396,67 +381,7 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
 
     await expect(bars).toHaveCount(12);
   });
-  // test("5. User can change DISPLAY for sparkline chart widget", async ({
-  //   page,
-  // }) => {
-  //   await page.getByTestId("prop-label-show-min-max").click();
-  //   await page.getByTestId("prop-input-show-min-max").click();
-  //   await page.getByTestId("prop-label-point-size").click();
-  //   await page.getByTestId("prop-input-point-size").click();
-  //   await page.getByTestId("prop-input-point-size").press("ControlOrMeta+a");
-  //   await page.getByTestId("prop-input-point-size").fill("15");
-  //   await page.getByTestId("prop-input-point-size").press("Enter");
-  //   await page.getByTestId("prop-label-point-color").click();
-  //   await page.getByTestId("prop-input-point-color").click();
-  //   await page
-  //     .getByTestId("prop-input-point-color")
-  //     .fill("rgba(234, 92, 247, 1)");
-  //   await page.getByTestId("prop-input-point-color").press("Enter");
-  //   await page.getByTestId("prop-label-point-symbol").click();
-  //   await page.getByTestId("prop-input-point-symbol").click();
-  //   await page.getByText("circle").click();
-  //   await page.getByTestId("prop-label-line-color").click();
-  //   await page.getByTestId("prop-input-line-color").click();
-  //   await page
-  //     .getByTestId("prop-input-line-color")
-  //     .fill("rgba(49, 235, 235, 1)");
-  //   await page.getByTestId("prop-input-line-color").press("Enter");
-
-  //   // Switch to Viewer
-  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-  //   // Save
-  //   await page.getByRole("button", { name: "Save", exact: true }).click();
-
-  //   const targetWidget = await getDroppedWidgetByUuid(page, WIDGETS.SPARKLINE);
-
-  //   const sparkline = targetWidget.locator("#mi-sparkline-chart");
-
-  //   await expect(sparkline).toBeVisible();
-
-  //   // Verify line color
-  //   const linePath = sparkline.locator(".dxc-elements path");
-
-  //   await expect(linePath).toHaveAttribute("stroke", "rgba(49, 235, 235, 1)");
-
-  //   // Verify point symbol = circle
-  //   const pointMarkers = sparkline.locator(".dxc-markers circle");
-
-  //   // Verify point color
-  //   for (const marker of await pointMarkers.all()) {
-  //     await expect(marker).toHaveAttribute("fill", "rgba(234, 92, 247, 1)");
-  //   }
-
-  //   // Verify point size
-  //   for (const marker of await pointMarkers.all()) {
-  //     await expect(marker).toHaveAttribute("r", "8.5");
-  //   }
-
-  //   // Verify Show Min/Max
-  //   for (const marker of await pointMarkers.all()) {
-  //     await expect(marker).toHaveAttribute("visibility", "visible");
-  //   }
-  // });
+  
   test("5. User can change DISPLAY for sparkline chart widget", async ({
     page,
   }) => {
@@ -651,75 +576,8 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
       await expect(marker).toHaveAttribute("visibility", "visible");
     }
   });
-  // test("6. User can change SYMBOL for sparkline chart widget", async ({
-  //   page,
-  // }) => {
-  //   await page.getByTestId("prop-label-show-min-max").click();
-  //   await page.getByTestId("prop-input-show-min-max").click();
-  //   await page.getByTestId("prop-label-point-size").click();
-  //   await page.getByTestId("prop-input-point-size").click();
-  //   await page.getByTestId("prop-input-point-size").press("ControlOrMeta+a");
-  //   await page.getByTestId("prop-input-point-size").fill("15");
-  //   await page.getByTestId("prop-input-point-size").press("Enter");
-  //   await page.getByTestId("prop-label-point-color").click();
-  //   await page.getByTestId("prop-input-point-color").click();
-  //   await page
-  //     .getByTestId("prop-input-point-color")
-  //     .fill("rgba(234, 92, 247, 1)");
-  //   await page.getByTestId("prop-input-point-color").press("Enter");
-  //   await page.getByTestId("prop-label-point-symbol").click();
-  //   await page.getByTestId("prop-input-point-symbol").click();
-  //   await page.getByText("square").click();
-  //   await page.getByTestId("prop-label-line-color").click();
-  //   await page.getByTestId("prop-input-line-color").click();
-  //   await page
-  //     .getByTestId("prop-input-line-color")
-  //     .fill("rgba(49, 235, 235, 1)");
-  //   await page.getByTestId("prop-input-line-color").press("Enter");
-
-  //   // Switch to Viewer
-  //   await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-  //   // Save
-  //   await page.getByRole("button", { name: "Save", exact: true }).click();
-
-  //   const targetWidget = await getDroppedWidgetByUuid(page, WIDGETS.SPARKLINE);
-  //   const sparkline = targetWidget.locator("#mi-sparkline-chart");
-
-  //   await expect(sparkline).toBeVisible();
-
-  //   // Verify square point symbols
-  //   const squareMarkers = sparkline.locator(".dxc-markers path");
-
-  //   await expect(squareMarkers).toHaveCount(4);
-
-  //   // Verify square shape
-  //   for (const marker of await squareMarkers.all()) {
-  //     await expect(marker).toHaveAttribute(
-  //       "d",
-  //       "M -8.5 -8.5 L 8.5 -8.5 L 8.5 8.5 L -8.5 8.5 L -8.5 -8.5 Z",
-  //     );
-  //   }
-
-  //   // Verify point size
-  //   for (const marker of await squareMarkers.all()) {
-  //     await expect(marker).toHaveAttribute("r", "8.5");
-  //   }
-
-  //   // Verify markers are visible
-  //   for (const marker of await squareMarkers.all()) {
-  //     await expect(marker).toHaveAttribute("visibility", "visible");
-  //   }
-
-  //   // Verify line color
-  //   const linePath = sparkline.locator(".dxc-elements path");
-
-  //   await expect(linePath).toHaveAttribute("stroke", "rgba(49, 235, 235, 1)");
-  //   // Point color should be applied to square markers
-  //   for (const marker of await squareMarkers.all()) {
-  //     await expect(marker).toHaveAttribute("fill", "rgba(234, 92, 247, 1)");
-  //   }
-  // });
+  
+  
   test("6. User can change SYMBOL for sparkline chart widget", async ({
     page,
   }) => {
@@ -968,14 +826,13 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
 
     await expect(sparkline).toBeVisible();
 
-    // Click on the Sparkline to display the tooltip
-    await sparkline.click();
+   // Hover over the Sparkline to display the tooltip
+await sparkline.hover();
 
-    // Locate the Sparkline tooltip
-    const tooltip = page.locator(".dxsl-tooltip");
+// Locate the Sparkline tooltip
+const tooltip = page.locator(".dxsl-tooltip");
 
-    await expect(tooltip).toBeVisible();
-
+await expect(tooltip).toBeVisible({ timeout: 5000 });
     // Verify tooltip background color
     const tooltipBackground = tooltip.locator("svg path").first();
 
@@ -997,70 +854,21 @@ test.describe("PROPERTIES - SPARKLINE Widget", () => {
     await expect(tooltipText).toHaveCSS("color", "rgb(245, 241, 44)");
   });
 
-  test("8 .User can change Link To Dashboard via ACTIONS properties for sparkline chart widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS
-    await setActionsProperties(
-      page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.SPARKLINE);
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-  });
-
-  test("9 . User can set the action type to NONE for sparkline chart widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS to None
-    await setActionsToNone(page);
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.SPARKLINE);
-    await cardWidget.click();
-
-    // Verify none Action
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-  });
+  test("8. User can change Link To Dashboard via ACTIONS properties for Sparkline widget", async ({
+     page,
+   }) => {
+     await setActionsProperties(
+       page,
+       TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+     );
+   
+     await verifyLinkDashboardAction(page, WIDGETS.SPARKLINE);
+   });
+   test("9. User can set the action type to NONE for Sparkline widget", async ({
+     page,
+   }) => {
+     await setActionsToNone(page);
+   
+     await verifyActionNone(page, WIDGETS.SPARKLINE);
+   });
 });
