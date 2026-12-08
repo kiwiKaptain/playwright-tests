@@ -1,7 +1,7 @@
 import { test, expect, Page, Locator } from "@playwright/test";
 import { TEST_DATA } from "../../testData";
 import { setLayoutAndSpacing } from "../../CommonHelperFunctions/commonPropertiesHelpers";
-import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
+import { login, ensureDashboardExists, openEditorAndClearCanvas, goToHomeAndVerify, switchToAdvancedMode } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {  getDroppedWidgetByUuid, resizeWidget } from "../../CommonHelperFunctions/commonWidgetSetupHelpers";
 import { dragAndDropWidget } from "../../CommonHelperFunctions/commonDragDropHelpers";
 import { ImageLocators } from "../../Locators/imageSpecificLocators";
@@ -38,6 +38,9 @@ test.describe("PROPERTIES - IMAGE Widget", () => {
       throw error;
     }
     await resizeWidget(page, droppedWidget, resizeHandle, 150, 150);
+    
+        // Switch Property Mode to Advanced
+                    await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
