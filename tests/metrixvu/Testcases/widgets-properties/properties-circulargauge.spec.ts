@@ -12,12 +12,16 @@ import {
   setSubtitleProperties,
   setTitleProperties,
   setTooltipProperties,
+  verifyActionNone,
+  verifyLinkDashboardAction,
 } from "../../CommonHelperFunctions/commonPropertiesHelpers";
 import {
   login,
   ensureDashboardExists,
   openEditorAndClearCanvas,
   goToHomeAndVerify,
+  switchToAdvancedMode,
+  disablePropertyPanelInViewer,
 } from "../../CommonHelperFunctions/commonDashboardSetupHelpers";
 import {
   getDroppedWidgetByUuid,
@@ -53,6 +57,10 @@ test.describe("PROPERTIES - CIRCULAR-GAUGE Widget", () => {
     await openEditorAndClearCanvas(page, dashboardCard);
     // Create ONLY 1 CIRCULARGAUGE
     await setupWidgets(page, WIDGETS.CIRCULARGAUGE, 1);
+
+
+     // Switch Property Mode to Advanced
+    await switchToAdvancedMode(page);
   });
 
   test.afterEach(async ({ page }) => {
@@ -184,6 +192,8 @@ test.describe("PROPERTIES - CIRCULAR-GAUGE Widget", () => {
       // Title should be positioned near the bottom
       expect(titleBottom).toBeGreaterThan(widgetBottom - 100);
     }
+
+
   });
 
   test("4. User can change SUBTITLE properties for circular gauge widget", async ({
@@ -967,75 +977,123 @@ await titleTextInput.press("Enter");
       /A 93\.00000 93\.00000.*A 69\.00000 69\.00000/,
     );
   });
+
+
+// test("17. User can change Link To Dashboard via ACTIONS properties for circular gauge widget", async ({
+//   page,
+// }) => {
+//     // Update ACTIONS
+//       await setActionsProperties(
+//         page,
+//         TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+//       );
+  
+//       // Switch to Viewer
+//       await page.locator("label").filter({ hasText: "Viewer" }).click();
+  
+//       // Save
+//       await page.getByRole("button", { name: "Save", exact: true }).click();
+  
+//       // Verify current dashboard
+     
+//   // Dashboard name locator
+//   const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
+
+//   // Verify current dashboard
+//   await expect(dashboardName).toHaveAttribute(
+//     "title",
+//      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+//     { timeout: 20000 },
+//   );
+//       // Fetch the parent container widget using the dynamic helper function
+//       const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CIRCULARGAUGE);
+//       await cardWidget.dblclick();
+//        // Save
+//       // await page.getByRole("button", { name: "Save", exact: true }).click();
+//    // Handle Save Your Progress popup only if it appears
+//   const saveDialog = page.getByRole("dialog", {
+//     name: "Save Your Progress",
+//   });
+
+//   try {
+//     await saveDialog.waitFor({
+//       state: "visible",
+//       timeout: 3000,
+//     });
+
+//     await saveDialog.getByRole("button", {
+//       name: "Save",
+//       exact: true,
+//     }).click();
+
+//     console.log("Save Your Progress popup appeared. Changes saved.");
+//   } catch {
+//     console.log("Save Your Progress popup did not appear. Continuing test.");
+//   }
+
+//       // Verify the linked dashboard is opened
+//       await expect(
+//         page.locator('//p[contains(@class,"truncate")]'),
+//       ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
+// });
+//   test("18. User can set the action type to NONE for Circular Gauge widget", async ({
+//     page,
+//   }) => {
+//     // Update ACTIONS to None
+//     await setActionsToNone(page);
+
+//     // Switch to Viewer
+//     await page.locator("label").filter({ hasText: "Viewer" }).click();
+
+//     // Save
+//     await page.getByRole("button", { name: "Save", exact: true }).click();
+
+//     // Verify current dashboard
+//   // Dashboard name locator
+//   const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
+
+//   // Verify current dashboard
+//   await expect(dashboardName).toHaveAttribute(
+//     "title",
+//      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+//     { timeout: 20000 },
+//   );
+//     // Fetch the parent container widget using the dynamic helper function
+//     const cardWidget = await getDroppedWidgetByUuid(
+//       page,
+//       WIDGETS.CIRCULARGAUGE,
+//     );
+//     await cardWidget.click();
+
+//     // Verify none Action
+
+//   // Verify current dashboard
+//   await expect(dashboardName).toHaveAttribute(
+//     "title",
+//      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
+//     { timeout: 20000 },
+//   );
+
+
+//   });
+
+
+
   test("17. User can change Link To Dashboard via ACTIONS properties for circular gauge widget", async ({
+  page,
+}) => {
+  await setActionsProperties(
     page,
-  }) => {
-    // Update ACTIONS
-    await setActionsProperties(
-      page,
-      TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-    );
+    TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
+  );
 
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
+  await verifyLinkDashboardAction(page, WIDGETS.CIRCULARGAUGE);
+});
+test("18. User can set the action type to NONE for Circular Gauge widget", async ({
+  page,
+}) => {
+  await setActionsToNone(page);
 
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(
-      page,
-      WIDGETS.CIRCULARGAUGE,
-    );
-    await cardWidget.click();
-
-    // Verify the linked dashboard is opened
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-  });
-  test("18. User can set the action type to NONE for Circular Gauge widget", async ({
-    page,
-  }) => {
-    // Update ACTIONS to None
-    await setActionsToNone(page);
-
-    // Switch to Viewer
-    await page.locator("label").filter({ hasText: "Viewer" }).click();
-
-    // Save
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-
-    // Verify current dashboard
-    await expect(
-      page.locator(
-        '//div[@class="flex items-center space-x-1 md:space-x-2"]/p',
-      ),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-
-    // Fetch the parent container widget using the dynamic helper function
-    const cardWidget = await getDroppedWidgetByUuid(
-      page,
-      WIDGETS.CIRCULARGAUGE,
-    );
-    await cardWidget.click();
-
-    // Verify none Action
-    await expect(
-      page.locator('//p[contains(@class,"truncate")]'),
-    ).toContainText(
-      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-    );
-  });
+  await verifyActionNone(page, WIDGETS.CIRCULARGAUGE);
+});
 });
