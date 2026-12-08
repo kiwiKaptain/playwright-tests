@@ -3,7 +3,7 @@ import { LoginPage } from "./pages/login.page";
 import { getTestRow, readExcel } from "./utils/excelReader";
 
 const authData = readExcel(
-    "C:/Users/Admin/Downloads/write_metrixhub_test_suite.xlsx",
+    "../workspace/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
     "MetrixHub Test Cases",
 );
 
