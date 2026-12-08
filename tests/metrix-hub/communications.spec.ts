@@ -14,7 +14,7 @@ import { CommsTestParams, DriverConfig } from "./types/driver-config";
 import { AuditLogsPage } from "./pages/audit-logs.page";
 
 const commData = readExcel(
-    "E:/react-app/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
+    "../workspace/tests/metrix-hub/assets/write_metrixhub_test_suite.xlsx",
     "MetrixHub Test Cases",
 );
 
