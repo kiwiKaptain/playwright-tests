@@ -20,7 +20,7 @@ import {
   resizeWidget,
 } from "../../CommonHelperFunctions/commonWidgetSetupHelpers";
 import { dragAndDropWidget } from "../../CommonHelperFunctions/commonDragDropHelpers";
-import { CardLocators } from "../../Locators/cardSpecificLocators";
+import { CardAndMultiStateLocators } from "../../Locators/cardAndMultistateIndicatorSpecificLocators";
 
 const dashboardName =
   TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting;
@@ -93,32 +93,32 @@ test.describe("PROPERTIES - CARD Widget", () => {
     const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
     // Update GENERAL SETTINGS
 
-    await CardLocators.titleTextLabel(page).click();
-    await CardLocators.titleTextInput(page).click();
-    await CardLocators.titleTextInput(page).press("ControlOrMeta+a");
-    await CardLocators.titleTextInput(page).fill("CardTitleCheck");
+    await CardAndMultiStateLocators.titleTextLabel(page).click();
+    await CardAndMultiStateLocators.titleTextInput(page).click();
+    await CardAndMultiStateLocators.titleTextInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.titleTextInput(page).fill("CardTitleCheck");
 
-    await CardLocators.titleDescriptionLabel(page).click();
-    await CardLocators.titleDescriptionInput(page).click();
-    await CardLocators.titleDescriptionInput(page).fill("To");
-    await CardLocators.titleDescriptionInput(page).press("ControlOrMeta+a");
-    await CardLocators.titleDescriptionInput(page).fill("Tomorrow");
+    await CardAndMultiStateLocators.titleDescriptionLabel(page).click();
+    await CardAndMultiStateLocators.titleDescriptionInput(page).click();
+    await CardAndMultiStateLocators.titleDescriptionInput(page).fill("To");
+    await CardAndMultiStateLocators.titleDescriptionInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.titleDescriptionInput(page).fill("Tomorrow");
 
-    await CardLocators.titleDescriptionFontSizeLabel(page).click();
-    await CardLocators.titleDescriptionFontSizeInput(page).click();
-    await CardLocators.titleDescriptionFontSizeInput(page).press(
+    await CardAndMultiStateLocators.titleDescriptionFontSizeLabel(page).click();
+    await CardAndMultiStateLocators.titleDescriptionFontSizeInput(page).click();
+    await CardAndMultiStateLocators.titleDescriptionFontSizeInput(page).press(
       "ControlOrMeta+a",
     );
-    await CardLocators.titleDescriptionFontSizeInput(page).fill("24");
+    await CardAndMultiStateLocators.titleDescriptionFontSizeInput(page).fill("24");
 
-    await CardLocators.titleUnitTextLabel(page).click();
-    await CardLocators.titleUnitTextInput(page).click();
-    await CardLocators.titleUnitTextInput(page).fill("C");
+    await CardAndMultiStateLocators.titleUnitTextLabel(page).click();
+    await CardAndMultiStateLocators.titleUnitTextInput(page).click();
+    await CardAndMultiStateLocators.titleUnitTextInput(page).fill("C");
 
-    await CardLocators.valueFontSizeLabel(page).click();
-    await CardLocators.valueFontSizeInput(page).click();
-    await CardLocators.valueFontSizeInput(page).press("ControlOrMeta+a");
-    await CardLocators.valueFontSizeInput(page).fill("30");
+    await CardAndMultiStateLocators.valueFontSizeLabel(page).click();
+    await CardAndMultiStateLocators.valueFontSizeInput(page).click();
+    await CardAndMultiStateLocators.valueFontSizeInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.valueFontSizeInput(page).fill("30");
     await setRunTimeFilter(page);
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
@@ -162,27 +162,27 @@ test.describe("PROPERTIES - CARD Widget", () => {
     const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
 
     // Update ICON SETTINGS
-    await CardLocators.iconShowIconLabel(page).click();
-    await CardLocators.iconShowIconInput(page).click();
-    await CardLocators.iconShowIconInput(page).click();
+    await CardAndMultiStateLocators.iconShowIconLabel(page).click();
+    await CardAndMultiStateLocators.iconShowIconInput(page).click();
+    await CardAndMultiStateLocators.iconShowIconInput(page).click();
 
-    await CardLocators.iconNameLabel(page).click();
-    await CardLocators.iconNameSelect(page).click();
+    await CardAndMultiStateLocators.iconNameLabel(page).click();
+    await CardAndMultiStateLocators.iconNameSelect(page).click();
     await page.getByText("Cart").click();
 
-    await CardLocators.iconSizeLabel(page).click();
-    await CardLocators.iconSizeInput(page).click();
-    await CardLocators.iconSizeInput(page).press("ControlOrMeta+a");
-    await CardLocators.iconSizeInput(page).fill("36");
-    await CardLocators.iconSizeInput(page).press("Enter");
+    await CardAndMultiStateLocators.iconSizeLabel(page).click();
+    await CardAndMultiStateLocators.iconSizeInput(page).click();
+    await CardAndMultiStateLocators.iconSizeInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.iconSizeInput(page).fill("36");
+    await CardAndMultiStateLocators.iconSizeInput(page).press("Enter");
 
-    await CardLocators.iconBackgroundColorLabel(page).click();
-    await CardLocators.iconBackgroundColorInput(page).click();
-    await CardLocators.iconBackgroundColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.iconBackgroundColorInput(page).fill(
+    await CardAndMultiStateLocators.iconBackgroundColorLabel(page).click();
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).click();
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).fill(
       "rgba(76, 130, 237, 1)",
     );
-    await CardLocators.iconBackgroundColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).press("Enter");
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
 
@@ -220,41 +220,41 @@ test.describe("PROPERTIES - CARD Widget", () => {
     const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
 
     // Update TREND SETTINGS
-    await CardLocators.trendShowLabel(page).click();
-    await CardLocators.trendShowInput(page).click();
+    await CardAndMultiStateLocators.trendShowLabel(page).click();
+    await CardAndMultiStateLocators.trendShowInput(page).click();
 
-    await CardLocators.trendSourceLabel(page).click();
-    await CardLocators.trendSourceInput(page).click();
-    await CardLocators.trendSourceSelect(page).click();
-    await CardLocators.trendSourceSelect(page).click();
+    await CardAndMultiStateLocators.trendSourceLabel(page).click();
+    await CardAndMultiStateLocators.trendSourceInput(page).click();
+    await CardAndMultiStateLocators.trendSourceSelect(page).click();
+    await CardAndMultiStateLocators.trendSourceSelect(page).click();
     await page.getByText("Manual Custom Value").click();
 
-    await CardLocators.trendValueLabel(page).click();
-    await CardLocators.trendValueInput(page).click();
-    await CardLocators.trendValueInput(page).press("ControlOrMeta+a");
-    await CardLocators.trendValueInput(page).fill("24.5%");
+    await CardAndMultiStateLocators.trendValueLabel(page).click();
+    await CardAndMultiStateLocators.trendValueInput(page).click();
+    await CardAndMultiStateLocators.trendValueInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.trendValueInput(page).fill("24.5%");
 
-    await CardLocators.trendDirectionLabel(page).click();
-    await CardLocators.trendDirectionInput(page).click();
+    await CardAndMultiStateLocators.trendDirectionLabel(page).click();
+    await CardAndMultiStateLocators.trendDirectionInput(page).click();
     await page.getByText("Up (▲)").click();
 
-    await CardLocators.trendBadgeStyleLabel(page).click();
-    await CardLocators.trendBadgeStyleInput(page).click();
+    await CardAndMultiStateLocators.trendBadgeStyleLabel(page).click();
+    await CardAndMultiStateLocators.trendBadgeStyleInput(page).click();
     await page.getByText("Pill Badge").click();
 
-    await CardLocators.trendColorLabel(page).click();
-    await CardLocators.trendColorInput(page).click();
-    await CardLocators.trendColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.trendColorInput(page).fill("rgba(55, 37, 219, 1)");
-    await CardLocators.trendColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.trendColorLabel(page).click();
+    await CardAndMultiStateLocators.trendColorInput(page).click();
+    await CardAndMultiStateLocators.trendColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.trendColorInput(page).fill("rgba(55, 37, 219, 1)");
+    await CardAndMultiStateLocators.trendColorInput(page).press("Enter");
 
-    await CardLocators.trendBackgroundColorLabel(page).click();
-    await CardLocators.trendBackgroundColorInput(page).click();
-    await CardLocators.trendBackgroundColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.trendBackgroundColorInput(page).fill(
+    await CardAndMultiStateLocators.trendBackgroundColorLabel(page).click();
+    await CardAndMultiStateLocators.trendBackgroundColorInput(page).click();
+    await CardAndMultiStateLocators.trendBackgroundColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.trendBackgroundColorInput(page).fill(
       "rgba(240, 223, 151, 1)",
     );
-    await CardLocators.trendBackgroundColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.trendBackgroundColorInput(page).press("Enter");
 
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
@@ -297,7 +297,7 @@ test.describe("PROPERTIES - CARD Widget", () => {
     page,
   }) => {
     // Update CARD LAYOUT
-    await CardLocators.cardLayoutOption6(page).click();
+    await CardAndMultiStateLocators.cardLayoutOption6(page).click();
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
 
@@ -365,57 +365,57 @@ test.describe("PROPERTIES - CARD Widget", () => {
   }) => {
     // Update APPEARANCE
 
-    await CardLocators.iconBackgroundColorLabel(page).click();
-    await CardLocators.iconBackgroundColorInput(page).click();
-    await CardLocators.iconBackgroundColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.iconBackgroundColorInput(page).fill(
+    await CardAndMultiStateLocators.iconBackgroundColorLabel(page).click();
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).click();
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.iconBackgroundColorInput(page).fill(
       "rgba(57,117,237,1)",
     );
 
-    await CardLocators.borderWidthInput(page).click();
-    await CardLocators.borderWidthInput(page).press("ControlOrMeta+a");
-    await CardLocators.borderWidthInput(page).fill("6");
+    await CardAndMultiStateLocators.borderWidthInput(page).click();
+    await CardAndMultiStateLocators.borderWidthInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.borderWidthInput(page).fill("6");
 
-    await CardLocators.borderRadiusLabel(page).click();
-    await CardLocators.borderRadiusInput(page).click();
-    await CardLocators.borderRadiusInput(page).press("ControlOrMeta+a");
-    await CardLocators.borderRadiusInput(page).fill("12");
+    await CardAndMultiStateLocators.borderRadiusLabel(page).click();
+    await CardAndMultiStateLocators.borderRadiusInput(page).click();
+    await CardAndMultiStateLocators.borderRadiusInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.borderRadiusInput(page).fill("12");
 
-    await CardLocators.borderStyleLabel(page).click();
-    await CardLocators.borderStyleInput(page).click();
+    await CardAndMultiStateLocators.borderStyleLabel(page).click();
+    await CardAndMultiStateLocators.borderStyleInput(page).click();
     await page.getByText("Dashed").click();
 
-    await CardLocators.borderColorLabel(page).click();
-    await CardLocators.borderColorInput(page).click();
-    await CardLocators.borderColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.borderColorInput(page).fill("rgb(237,237,31)");
-    await CardLocators.borderColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.borderColorLabel(page).click();
+    await CardAndMultiStateLocators.borderColorInput(page).click();
+    await CardAndMultiStateLocators.borderColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.borderColorInput(page).fill("rgb(237,237,31)");
+    await CardAndMultiStateLocators.borderColorInput(page).press("Enter");
 
-    await CardLocators.titleColorLabel(page).click();
-    await CardLocators.titleColorInput(page).click();
-    await CardLocators.titleColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.titleColorInput(page).fill("rgb(237, 113, 31)");
-    await CardLocators.titleColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.titleColorLabel(page).click();
+    await CardAndMultiStateLocators.titleColorInput(page).click();
+    await CardAndMultiStateLocators.titleColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.titleColorInput(page).fill("rgb(237, 113, 31)");
+    await CardAndMultiStateLocators.titleColorInput(page).press("Enter");
 
-    await CardLocators.valueColorLabel(page).click();
-    await CardLocators.valueColorInput(page).click();
-    await CardLocators.valueColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.valueColorInput(page).fill("rgb(183,34,242)");
-    await CardLocators.valueColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.valueColorLabel(page).click();
+    await CardAndMultiStateLocators.valueColorInput(page).click();
+    await CardAndMultiStateLocators.valueColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.valueColorInput(page).fill("rgb(183,34,242)");
+    await CardAndMultiStateLocators.valueColorInput(page).press("Enter");
 
-    await CardLocators.titleDescriptionColorLabel(page).click();
-    await CardLocators.titleDescriptionColorInput(page).click();
-    await CardLocators.titleDescriptionColorInput(page).press(
+    await CardAndMultiStateLocators.titleDescriptionColorLabel(page).click();
+    await CardAndMultiStateLocators.titleDescriptionColorInput(page).click();
+    await CardAndMultiStateLocators.titleDescriptionColorInput(page).press(
       "ControlOrMeta+a",
     );
-    await CardLocators.titleDescriptionColorInput(page).fill("rgb(19,240,19)");
-    await CardLocators.titleDescriptionColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.titleDescriptionColorInput(page).fill("rgb(19,240,19)");
+    await CardAndMultiStateLocators.titleDescriptionColorInput(page).press("Enter");
 
-    await CardLocators.titleUnitColorLabel(page).click();
-    await CardLocators.titleUnitColorInput(page).click();
-    await CardLocators.titleUnitColorInput(page).press("ControlOrMeta+a");
-    await CardLocators.titleUnitColorInput(page).fill("rgb(32,232,212)");
-    await CardLocators.titleUnitColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.titleUnitColorLabel(page).click();
+    await CardAndMultiStateLocators.titleUnitColorInput(page).click();
+    await CardAndMultiStateLocators.titleUnitColorInput(page).press("ControlOrMeta+a");
+    await CardAndMultiStateLocators.titleUnitColorInput(page).fill("rgb(32,232,212)");
+    await CardAndMultiStateLocators.titleUnitColorInput(page).press("Enter");
 
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
@@ -467,32 +467,32 @@ test.describe("PROPERTIES - CARD Widget", () => {
   }) => {
     // Update LINEAR GRADIENT
 
-    await CardLocators.backgroundDegreeLabel(page).click();
-    await CardLocators.backgroundDegreeInput(page).click();
+    await CardAndMultiStateLocators.backgroundDegreeLabel(page).click();
+    await CardAndMultiStateLocators.backgroundDegreeInput(page).click();
     await page.getByText("90").click();
 
-    await CardLocators.backgroundPrimaryColorLabel(page).click();
-    await CardLocators.backgroundPrimaryColorInput(page).click();
-    await CardLocators.backgroundPrimaryColorInput(page).press(
+    await CardAndMultiStateLocators.backgroundPrimaryColorLabel(page).click();
+    await CardAndMultiStateLocators.backgroundPrimaryColorInput(page).click();
+    await CardAndMultiStateLocators.backgroundPrimaryColorInput(page).press(
       "ControlOrMeta+a",
     );
-    await CardLocators.backgroundPrimaryColorInput(page).fill("rgb(70,39,245)");
-    await CardLocators.backgroundPrimaryColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.backgroundPrimaryColorInput(page).fill("rgb(70,39,245)");
+    await CardAndMultiStateLocators.backgroundPrimaryColorInput(page).press("Enter");
 
-    await CardLocators.backgroundPrimaryColorStopLabel(page).click();
+    await CardAndMultiStateLocators.backgroundPrimaryColorStopLabel(page).click();
     await page.locator(".dx-trackbar-container").first().click();
 
-    await CardLocators.backgroundSecondaryColorLabel(page).click();
-    await CardLocators.backgroundSecondaryColorInput(page).click();
-    await CardLocators.backgroundSecondaryColorInput(page).press(
+    await CardAndMultiStateLocators.backgroundSecondaryColorLabel(page).click();
+    await CardAndMultiStateLocators.backgroundSecondaryColorInput(page).click();
+    await CardAndMultiStateLocators.backgroundSecondaryColorInput(page).press(
       "ControlOrMeta+a",
     );
-    await CardLocators.backgroundSecondaryColorInput(page).fill(
+    await CardAndMultiStateLocators.backgroundSecondaryColorInput(page).fill(
       "rgb(253, 242, 89)",
     );
-    await CardLocators.backgroundSecondaryColorInput(page).press("Enter");
+    await CardAndMultiStateLocators.backgroundSecondaryColorInput(page).press("Enter");
 
-    await CardLocators.backgroundSecondaryColorStopLabel(page).click();
+    await CardAndMultiStateLocators.backgroundSecondaryColorStopLabel(page).click();
     // Switch to Viewer
     await page.locator("label").filter({ hasText: "Viewer" }).click();
 
@@ -513,104 +513,6 @@ test.describe("PROPERTIES - CARD Widget", () => {
       "linear-gradient(90deg, rgb(70, 39, 245) 50%, rgb(253, 242, 89) 100%)",
     );
   });
-
-//   test("8. User can change Link Dashboard via ACTIONS properties for Card widget", async ({
-//     page,
-//   }) => {
-//     // Update ACTIONS
-
-//     await setActionsProperties(
-//       page,
-//       TEST_DATA.dashboards.dashboardNameForActionPropertyTesting,
-//     );
-//     // Switch to Viewer
-//     await page.locator("label").filter({ hasText: "Viewer" }).click();
-//     // Save
-//     await page.getByRole("button", { name: "Save", exact: true }).click();
-
-//     // Verify current dashboard
- 
-//   // Dashboard name locator
-//   const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
-
-//   // Verify current dashboard
-//   await expect(dashboardName).toHaveAttribute(
-//     "title",
-//      TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-//     { timeout: 20000 },
-//   );
-//     // Fetch the parent container widget using the dynamic helper function
-//     const cardWidget = await getDroppedWidgetByUuid(page, WIDGETS.CARD);
-//     await cardWidget.dblclick();
-//  const saveDialog = page.getByRole("dialog", {
-//     name: "Save Your Progress",
-//   });
-
-//   try {
-//     await saveDialog.waitFor({
-//       state: "visible",
-//       timeout: 3000,
-//     });
-
-//     await saveDialog.getByRole("button", {
-//       name: "Save",
-//       exact: true,
-//     }).click();
-
-//     console.log("Save Your Progress popup appeared. Changes saved.");
-//   } catch {
-//     console.log("Save Your Progress popup did not appear. Continuing test.");
-//   }
-//     // Verify the linked dashboard is opened
-//      await expect(
-//         page.locator('//p[contains(@class,"truncate")]'),
-//       ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-//     // await expect(
-//     //   page.locator('//p[contains(@class,"truncate")]'),
-//     // ).toContainText(TEST_DATA.dashboards.dashboardNameForActionPropertyTesting);
-//   });
-
-//   test("9. User can set the action type to NONE for Card widget", async ({
-//     page,
-//   }) => {
-   
-//     // Update ACTIONS to None
-//         await setActionsToNone(page);
-    
-//         // Switch to Viewer
-//         await page.locator("label").filter({ hasText: "Viewer" }).click();
-    
-//         // Save
-//         await page.getByRole("button", { name: "Save", exact: true }).click();
-    
-//         // Verify current dashboard
-//       // Dashboard name locator
-//       const dashboardName = page.locator("mi-dashboard-toolbar p[title]");
-    
-//       // Verify current dashboard
-//       await expect(dashboardName).toHaveAttribute(
-//         "title",
-//          TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-//         { timeout: 20000 },
-//       );
-//         // Fetch the parent container widget using the dynamic helper function
-//         const cardWidget = await getDroppedWidgetByUuid(
-//           page,
-//           WIDGETS.CARD,
-//         );
-//         await cardWidget.click();
-    
-//         // Verify none Action
-    
-//       // Verify current dashboard
-//       await expect(dashboardName).toHaveAttribute(
-//         "title",
-//          TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting,
-//         { timeout: 20000 },
-//       );
-    
-//   });
-
 
 
 
