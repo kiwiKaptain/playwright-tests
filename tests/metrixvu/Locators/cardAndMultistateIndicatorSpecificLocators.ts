@@ -3,7 +3,7 @@ import { Page } from "@playwright/test";
 // CARD LOCATORS
 // =====================================================================
 
-export const CardLocators = {
+export const CardAndMultiStateLocators = {
   /**
    * Title text properties
    */
@@ -180,4 +180,91 @@ export const CardLocators = {
     page.getByTestId("prop-input-background-secondary-color"),
   backgroundSecondaryColorStopLabel: (page: Page) =>
     page.getByTestId("prop-label-background-secondary-color-stop"),
+
+
+
+
+   // =====================================================================
+  // MULTI-STATE INDICATOR - STATE MAPPING LOCATORS
+  // =====================================================================
+
+  /**
+   * State Mapping section
+   */
+  stateMappingSection: (page: Page) =>
+    page.getByTestId("prop-section-state-mapping"),
+
+  stateMappingHeader: (page: Page) =>
+    page.getByTestId("prop-header-state-mapping"),
+
+  addStateRuleButton: (page: Page) =>
+    page.getByTestId("prop-button-add-state-rule"),
+
+  addStateRuleIcon: (page: Page) =>
+    page.getByTestId("prop-button-add-state-rule").locator("svg"),
+
+  stateRulesList: (page: Page) =>
+    page.getByTestId("prop-container-state-rules-list"),
+
+  emptyStateRules: (page: Page) =>
+    page.getByTestId("prop-empty-state-rules"),
+
+  /**
+   * State Rule Value
+   */
+  stateRuleValueLabel: (page: Page, index = 0) =>
+    page.getByTestId(`prop-label-state-rule-value-${index}`),
+
+  stateRuleValueInput: (page: Page, index = 0) =>
+    page.getByTestId(`prop-input-state-rule-value-${index}`),
+
+  /**
+   * State Rule Display Type
+   */
+  stateRuleDisplayTypeLabel: (page: Page, index = 0) =>
+    page.getByTestId(`prop-label-state-rule-display-type-${index}`),
+
+  stateRuleDisplayTypeControl: (page: Page, index = 0) =>
+    page.getByTestId(`prop-control-state-rule-display-type-${index}`),
+
+  stateRuleDisplayTypeSelect: (page: Page, index = 0) =>
+    page
+      .getByTestId(`prop-control-state-rule-display-type-${index}`)
+      .getByRole("button", { name: "Select" }),
+
+  /**
+   * State Rule Display Text
+   */
+  stateRuleDisplayTextLabel: (page: Page, index = 0) =>
+    page.getByTestId(`prop-label-state-rule-display-text-${index}`),
+
+  stateRuleDisplayTextInput: (page: Page, index = 0) =>
+    page.getByTestId(`prop-input-state-rule-display-text-${index}`),
+
+  /**
+   * State Rule Image
+   */
+  stateRuleImageLabel: (page: Page, index = 0) =>
+    page.getByTestId(`prop-label-state-rule-image-${index}`),
+
+  stateRuleImageFileInput: (page: Page, index = 0) =>
+    page.getByTestId(`prop-input-state-rule-image-file-${index}`),
+
+  /**
+   * State Rule Text Color
+   */
+  stateRuleTextColorLabel: (page: Page, index = 0) =>
+    page.getByTestId(`prop-label-state-rule-text-color-${index}`),
+
+  stateRuleTextColorInput: (page: Page, index = 0) =>
+    page.getByTestId(`prop-input-state-rule-text-color-${index}`),
+
+  /**
+   * State Rule Background Color
+   */
+  stateRuleBackgroundLabel: (page: Page, index = 0) =>
+    page.getByTestId(`prop-label-state-rule-background-${index}`),
+
+  stateRuleBackgroundInput: (page: Page, index = 0) =>
+    page.getByTestId(`prop-input-state-rule-background-${index}`),
 };
