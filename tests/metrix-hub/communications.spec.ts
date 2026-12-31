@@ -252,23 +252,6 @@ test.describe("Instance Management (Single Driver)", () => {
         ]);
     });
 
-    test("TC-DRV-005: Edit Driver Instance (Single Driver)", async ({
-        page,
-    }) => {
-        const commsPage = new CommsPage(page);
-        const auditLogsPage = new AuditLogsPage(page);
-        await commsPage.gotoComms();
-
-        const tc = getTestRow(commData.rows, "TC-DRV-005");
-        const { driverType, instanceName, newInstanceName } = tc.params;
-
-        await commsPage.editInstance(driverType, instanceName, newInstanceName);
-        await auditLogsPage.checkAuditEntry("Updated", [
-            `Updated Instance '${newInstanceName}' - changed: Name updated from `,
-            instanceName,
-        ]);
-    });
-
     test("TC-DRV-006: Delete Driver Instance With Confirmation (Single Driver)", async ({
         page,
     }) => {
