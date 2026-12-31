@@ -184,7 +184,7 @@ export const CardAndMultiStateLocators = {
 
 
 
-   // =====================================================================
+  // =====================================================================
   // MULTI-STATE INDICATOR - STATE MAPPING LOCATORS
   // =====================================================================
 
@@ -243,7 +243,7 @@ export const CardAndMultiStateLocators = {
 
   /**
    * State Rule Image
-   */
+   */ 
   stateRuleImageLabel: (page: Page, index = 0) =>
     page.getByTestId(`prop-label-state-rule-image-${index}`),
 
