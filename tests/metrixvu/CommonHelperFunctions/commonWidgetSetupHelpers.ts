@@ -1,7 +1,9 @@
 import { test, expect, Page, Locator } from "@playwright/test";
-import { setTitleProperties } from "./commonPropertiesHelpers";
+import { setAppearance, setTitleProperties } from "./commonPropertiesHelpers";
 import { dragAndDropWidget, dragAndDropWidgetWithTouchingEdges } from "./commonDragDropHelpers";
 import { TEST_DATA } from "../testData";
+import { GroupLocators } from "../Locators/groupSpecificLocators";
+import { switchToAdvancedMode } from "./commonDashboardSetupHelpers";
 const imagePath = TEST_DATA.app.imagePathUrl;
 
 type DragAndDropFunction = (page: Page, widgetType: string) => Promise<void>;
@@ -72,21 +74,23 @@ export async function resizeWidget(
   }
 }
 
+// export async function selectWidgetsOnCanvas(page: Page, uuids: string[]) {
+//   const gridStack = page.locator(".grid-stack");
+//  await gridStack.click();
+//    await page.keyboard.press("ControlOrMeta+A");
+
+
+// }
+
 export async function selectWidgetsOnCanvas(page: Page, uuids: string[]) {
-  const gridStack = page.locator(".grid-stack");
- await gridStack.click();
-   await page.keyboard.press("ControlOrMeta+A");
+  const gridStack = page
+    .locator(".grid-stack:not(.grid-stack-nested)")
+    .first();
 
-//   if (uuids.length > 0) {
-//     // Click the last added widget first
-//     await page.locator(`[data-widget-uuid="${uuids[uuids.length - 1]}"]`).click();
+  await expect(gridStack).toBeVisible();
 
-//     // Press Ctrl and click the first widget
-// await page.keyboard.down("Control");
-// await page.locator(`[data-widget-uuid="${uuids[0]}"]`).click();
-// await page.keyboard.up("Control");
-//   }
-
+  await gridStack.click();
+  await page.keyboard.press("ControlOrMeta+A");
 }
 export async function getAllWidgetUuids(
   page: Page,
@@ -124,6 +128,7 @@ export async function setupWidgets(
   const buttonWidgetTypes = ["mi-button"];
   const cardWidgetTypes = ["mi-card"];
   const imageWidgetTypes = ["mi-image"];
+ const groupTypes = ["mi-group"];
 
   const widgetSizes = [
     { width: 70, height: 30 },
@@ -221,6 +226,19 @@ if ( widgetType === "mi-data-grid" &&
       //   "top",
       //   "left",
       // );
+    } 
+    if (groupTypes.includes(widgetType)) {
+         // Switch Property Mode to Advanced
+      await switchToAdvancedMode(page);
+      await setAppearance(page, "rgb(229, 214, 73)");
+      await GroupLocators.disabledLabel(page).click();
+      
+      const disabledCheckbox = GroupLocators.disabledInput(page);
+      
+      // Enable Disabled if currently unchecked
+      if (!(await disabledCheckbox.isChecked())) {
+        await disabledCheckbox.check();
+      }
     }
 
     // Button widget
