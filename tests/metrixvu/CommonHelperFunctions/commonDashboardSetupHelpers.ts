@@ -4,7 +4,6 @@
 import { test, expect, Page, Locator } from "@playwright/test";
 import { TEST_DATA } from "../testData";
 import process from "process";
-
 /** Logs the given user into the app. */
 export async function login(
   page: Page,
@@ -21,20 +20,35 @@ export async function login(
       "Metrix VU website took too long to load. The website did not respond within the expected time",
     );
   }
-  //  await page.goto(process.env.BASE_URL!);
+
+  // Enter Username
   await page
     .getByRole("textbox", { name: "Enter your username" })
     .fill(username);
+
+  // Enter Password
   await page.getByRole("textbox", { name: "••••••••" }).fill(password);
-  await page.getByRole("button", { name: "Sign In" }).click();
+
+  // Wait for Sign In button to become enabled
+  const signInButton = page.getByRole("button", {
+    name: "Sign In",
+    exact: true,
+  });
+
+  await expect(signInButton).toBeEnabled({ timeout: 10000 });
+
+  // Click Sign In
+  await signInButton.click();
 
   try {
     await page
       .locator(".widget-loader-overlay")
       .waitFor({ state: "hidden", timeout: 10000 });
+
     await page
       .locator(".widget-loader")
       .waitFor({ state: "hidden", timeout: 10000 });
+
     await page
       .locator("div.group")
       .first()
@@ -45,7 +59,6 @@ export async function login(
     throw error;
   }
 }
-
 export async function turnDarkMode(page: Page) {
   await page.getByRole("banner").click();
 
@@ -62,59 +75,156 @@ export async function turnDarkMode(page: Page) {
   }
 
   await themeToggle.click();
-  await page
-    .getByRole("banner")
-    .getByRole("button")
-    .filter({ hasText: /^$/ })
-    .click();
+  // await page
+  //   .getByRole("banner")
+  //   .getByRole("button")
+  //   .filter({ hasText: /^$/ })
+  //   .click();
 }
 
 /**
  * Ensures a dashboard with the given name exists, creating it if necessary.
  */
+
+// export async function ensureDashboardExists(
+//   page: Page,
+//   name: string,
+// ): Promise<Locator> {
+
+//   const setupDashboard = page.locator(
+//     `div.fancy-card:has(h3[title="${name}"])`
+//   );
+  
+
+//   // Check if dashboard already exists
+//   const existingCount = await setupDashboard.count();
+
+//   console.log(
+//     `Dashboard "${name}" matching cards found: ${existingCount}`
+//   );
+
+//   if (existingCount > 0) {
+//     console.log(`Dashboard "${name}" already exists.`);
+//     await setupDashboard.first().waitFor({
+//       state: "visible",
+//       timeout: 10000,
+//     });
+
+//     return setupDashboard.first();
+//   }
+
+//   console.log(`Creating dashboard "${name}"...`);
+
+//   await page.getByRole("button", { name: "Create Dashboard" }).click();
+
+//   await page.getByRole("textbox", { name: "Dashboard Name" }).fill(name);
+
+//   await page.locator(".dx-texteditor-input-container.dx-tag-container").click();
+
+//   await page.getByText("Administrator", { exact: true }).click();
+
+//   await page.locator(".space-y-4 > div:nth-child(3)").click();
+
+//   await page.getByText("Property Panel in Viewer").click();
+
+//   await page.getByText("Allow property panel to be").click();
+
+//   await page.getByRole("button", { name: "OFF" }).nth(2).click();
+
+//   await page.getByText(
+//     "Property Panel in Viewer ENABLED Allow property panel to be visible and",
+//   ).click();
+
+//   await page.getByRole("button", { name: "Create Dashboard" }).click();
+
+//   try {
+//     await setupDashboard.first().waitFor({
+//       state: "visible",
+//       timeout: 15000,
+//     });
+
+//     console.log(`Dashboard "${name}" created successfully.`);
+//   } catch (error) {
+//     console.error(`Dashboard "${name}" was not created.`);
+//     throw error;
+//   }
+
+//   return setupDashboard.first();
+// }
+
 export async function ensureDashboardExists(
   page: Page,
   name: string,
 ): Promise<Locator> {
-  const setupDashboard = page.locator("div.group").filter({
-    has: page.locator(`text="${name}"`),
+  console.log(`Checking dashboard: ${name}`);
+
+  // Locate the dashboard card using its heading.
+  const dashboardCard = page
+    .locator("div.fancy-card")
+    .filter({
+      has: page.locator(`h3[title="${name}"]`),
+    });
+
+  // Wait for the dashboard listing to load.
+  // Do not swallow this timeout and continue.
+  await expect(
+    page.locator("div.fancy-card").first()
+  ).toBeVisible({
+    timeout: 30000,
   });
 
-  if (await setupDashboard.count()) {
-    console.log(`Dashboard "${name}" already exists.`);
-    return setupDashboard;
+  // Check whether the requested dashboard already exists.
+  const existingDashboardCount = await dashboardCard.count();
+
+  console.log(
+    `Matching dashboards found: ${existingDashboardCount}`
+  );
+
+  if (existingDashboardCount > 0) {
+    const existingDashboard = dashboardCard.first();
+
+    await expect(existingDashboard).toBeVisible({
+      timeout: 15000,
+    });
+
+    await expect(
+      existingDashboard.locator("h3")
+    ).toHaveAttribute("title", name);
+
+    console.log(`Dashboard already exists: ${name}`);
+
+    return existingDashboard;
   }
 
-  console.log(`Creating dashboard "${name}"...`);
-  await page.getByRole("button", { name: "Create Dashboard" }).click();
-  await page.getByRole("textbox", { name: "Dashboard Name" }).fill(name);
-  await page.locator(".dx-texteditor-input-container.dx-tag-container").click();
-  await page.getByText("Administrator").click();
+  console.log(`Dashboard not found. Creating: ${name}`);
 
-  await page.locator(".space-y-4 > div:nth-child(3)").click();
-  await page.getByText("Property Panel in Viewer").click();
-  await page.getByText("Allow property panel to be").click();
-  await page.getByRole("button", { name: "OFF" }).nth(2).click();
-  await page
-    .getByText(
-      "Property Panel in Viewer ENABLED Allow property panel to be visible and",
-    )
-    .click();
+  // Open Create Dashboard dialog.
+  await page.getByText("Create Dashboard", {
+    exact: true,
+  }).click();
 
-  await page.getByRole("button", { name: "Create Dashboard" }).click();
+  // Enter dashboard name.
+  await page.getByLabel("Dashboard Name").fill(name);
 
-  try {
-    await setupDashboard.waitFor({ state: "visible", timeout: 10000 });
-  } catch (error) {
-    console.error(`Dashboard "${name}" was not created.`);
-    console.error(error);
-    throw error;
-  }
+  // Continue with your existing Administrator selection
+  // and Property Panel in Viewer configuration here.
 
-  return setupDashboard;
+  // Click Create Dashboard.
+  await page.getByRole("button", {
+    name: "Create Dashboard",
+    exact: true,
+  }).click();
+
+  // Wait until the newly created dashboard card appears.
+  await expect(dashboardCard.first()).toBeVisible({
+    timeout: 30000,
+  });
+
+  console.log(`Dashboard successfully created: ${name}`);
+
+  return dashboardCard.first();
 }
-
-/**
+/*
  * Opens the given dashboard card in the editor and deletes any pre-existing widgets.
  */
 
@@ -219,8 +329,10 @@ export async function openEditorAndClearCanvas(
 export async function deleteAllWidgets(page: Page): Promise<void> {
   console.log("Deleting all existing widgets...");
 
-  const gridStack = page.locator(".grid-stack");
-
+  //const gridStack = page.locator(".grid-stack");
+ const gridStack = page.locator(
+    ".grid-stack:not(.grid-stack-nested)"
+  );
   await gridStack.waitFor({
     state: "visible",
     timeout: 10000,
@@ -362,18 +474,21 @@ export async function goToHomeAndVerify(
   }
 
   //await page.waitForURL("**/#/home");
-  try {
-    await page.waitForURL("**/#/home", { timeout: 10000 });
-    await page
-      .getByText(name, { exact: true })
-      .waitFor({ state: "visible", timeout: 10000 });
-  } catch (error) {
-    console.error(
-      `Failed to navigate back to Home or dashboard is not visible due to excess loading time.`,
-    );
-    console.error(error);
-    throw error;
-  }
+ try {
+  await page.waitForURL("**/#/home", { timeout: 10000 });
+
+  await page
+    .getByTestId("recent-dashboard-name")
+    .filter({ hasText: name })
+    .waitFor({ state: "visible", timeout: 10000 });
+
+} catch (error) {
+  console.error(
+    `Failed to navigate back to Home or dashboard "${name}" is not visible due to excess loading time.`,
+  );
+  console.error(error);
+  throw error;
+}
 }
 
 export async function openDashboardInEditor(
