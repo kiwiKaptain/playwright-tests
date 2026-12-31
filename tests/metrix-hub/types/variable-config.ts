@@ -26,7 +26,7 @@ export interface BaseVariableDriverConfig {
 
 // --- Protocol-Based Driver Configs (Modbus, IEC61850, OPC UA) ---
 export interface ProtocolDriverConfig extends BaseVariableDriverConfig {
-    driverName: "modbus" | "IEC61850" | "opc_ua";
+    driverName: "modbus" | "MODBUS" | "iec61850" |  "IEC61850" | "opc_ua" | "OPC_UA";
     objectType: string;
     address: string;
     priority?: string;
@@ -50,11 +50,11 @@ export interface BaseDatabaseDriverConfig extends BaseVariableDriverConfig {
 }
 
 export interface MySQLDriverConfig extends BaseDatabaseDriverConfig {
-    driverName: "mysql";
+    driverName: "mysql" | "MYSQL";
 }
 
 export interface SchemaDatabaseDriverConfig extends BaseDatabaseDriverConfig {
-    driverName: "mssql" | "postgres";
+    driverName: "mssql" | "MSSQL" | "postgres" | "POSTGRES";
     schemaName: string;
 }
 

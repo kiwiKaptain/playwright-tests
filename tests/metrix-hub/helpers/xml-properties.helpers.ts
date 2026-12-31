@@ -89,19 +89,52 @@ export async function getTestProperties(
 }
 
 export async function parseXmlStringToJson<T = Record<string, unknown>>(
-    xmlString: string,
+    rawResponse: string,
 ): Promise<T> {
-    const result = await xmlParser.parseStringPromise(xmlString);
+    const trimmed = rawResponse.trim();
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        return JSON.parse(trimmed) as T;
+    }
+
+    const result = await xmlParser.parseStringPromise(trimmed);
     return result as T;
 }
 
+const createXmlFetcher =
+    (endpointPath: string, queryParamName?: string): XmlFetcher =>
+    async (request, token) => {
+        const url = `${API_URL}/${endpointPath}`;
+
+        const response = await request.get(url, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+
+        if (!response.ok()) {
+            throw new Error(
+                `Failed to fetch XML from "${url}" (${response.status()} ${response.statusText()})`,
+            );
+        }
+
+        const xmlText = await response.text();
+        return parseXmlStringToJson<DriverXmlResponse>(xmlText);
+    };
+
 const createDriverXmlFetcher =
-    (endpointPath: string): DriverXmlFetcher<DriverXmlResponse> =>
+    (
+        endpointPath: string,
+        queryParamName?: string,
+    ): DriverXmlFetcher<DriverXmlResponse> =>
     async (request, driverName, token) => {
         const normalizedDriver = encodeURIComponent(
             driverName.trim().toLowerCase(),
         );
-        const url = `${API_URL}/${endpointPath}/${normalizedDriver}`;
+
+        const url = queryParamName
+            ? `${API_URL}/${endpointPath}?${encodeURIComponent(queryParamName)}=${encodeURIComponent(normalizedDriver)}`
+            : `${API_URL}/${endpointPath}/${encodeURIComponent(normalizedDriver)}`;
+
         const response = await request.get(url, {
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -122,8 +155,28 @@ export const fetchInstanceXmlAsJson = createDriverXmlFetcher(
     "connections/driver-template",
 );
 
-export const fetchDriverXmlAsJson = createDriverXmlFetcher(
+export const fetchVariableXmlAsJson = createXmlFetcher("variable-xml");
+
+export const fetchDriverVariableXmlAsJson = createDriverXmlFetcher(
     "variable-xml/drivers",
+);
+
+export const fetchDriverInstanceXmlAsJson = createDriverXmlFetcher(
+    "instances",
+    "driverType",
+);
+
+export const fetchGatewayInstanceXmlAsJson = createDriverXmlFetcher(
+    "gateway-instances",
+    "gatewayType",
+);
+
+export const fetchGatewayVariableXmlAsJson = createDriverXmlFetcher(
+    "gateway-variable-xml/gateways"
+);
+
+export const fetchGatewayTemplateXmlAsJson = createDriverXmlFetcher(
+    "gateway-connections/gateway-template",
 );
 
 export async function fetchAllDriverSchemas<T = DriverXmlFetcher>(
