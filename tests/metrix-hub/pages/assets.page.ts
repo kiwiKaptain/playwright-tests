@@ -294,7 +294,7 @@ export class AssetsPage {
     }
 
     private getNode(nodeName: string): Locator {
-        return this.page.getByText(`${nodeName}`, { exact: true });
+        return this.page.getByTestId("asset-tree-view").getByText(`${nodeName}`, { exact: true });
     }
 
     private getNodePreferences(nodeName: string): Locator {
