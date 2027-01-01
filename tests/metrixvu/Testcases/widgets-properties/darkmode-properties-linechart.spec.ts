@@ -8,7 +8,7 @@ import { RelativeTimeLocators, StackedPanesLocators } from "../../Locators/commo
 
 const dashboardName = TEST_DATA.dashboards.dashboardNameForWidgetPropertiesTesting;
 const WIDGETS = { LINECHART: "mi-line-chart" } as const;
-test.describe("PROPERTIES - LINE-CHART Widget", () => {
+test.describe("DARK MODE PROPERTIES - LINE-CHART Widget", () => {
 
   test.beforeEach(async ({ page }) => {
     test.setTimeout(120000);
